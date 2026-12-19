@@ -9,51 +9,38 @@ ini_set('display_errors', '0');
 
 require __DIR__ . '/routes/helpers.php';
 
-// Loads every other route file in alphabetical order, so the route order stays predictable.
-$routeFiles = glob(__DIR__ . '/routes/*.php') ?: [];
-sort($routeFiles);
-
-foreach ($routeFiles as $routeFile) {
-    if (basename($routeFile) === 'helpers.php') {
-        continue;
-    }
-
-    require $routeFile;
-}
-
-// Turns any thrown exception into a JSON error response without leaking details.
-Flight::map('error', function (Throwable $exception) {
-    if ($exception instanceof ApiException) {
-        $payload = ['error' => $exception->getMessage()];
-        $errors = $exception->getErrors();
-
-        if (!empty($errors)) {
-            $payload['errors'] = $errors;
-        }
-
-        Flight::json($payload, $exception->getCode());
-        Flight::response()->send();
-
-        return;
-    }
-
-    Logger::error(
-        get_class($exception) . ': ' . $exception->getMessage()
-        . ' in ' . $exception->getFile() . ':' . $exception->getLine()
-    );
-
-    Flight::json(['error' => 'Internal server error'], 500);
-    Flight::response()->send();
-});
+// Turns exceptions into JSON errors without leaking details.
+ErrorHandlerMiddleware::register();
 
 // Public info route.
 Flight::route('GET /', function () {
     Flight::json(['name' => 'ForkCast API', 'version' => '1.0.0']);
-});
+})->addMiddleware(new RequestLogMiddleware());
+
+// Public authentication routes.
+Flight::group('', function () {
+    require __DIR__ . '/routes/auth.php';
+}, [new RequestLogMiddleware()]);
+
+// Protected routes: every other route file in alphabetical order.
+Flight::group('', function () {
+    $routeFiles = glob(__DIR__ . '/routes/*.php') ?: [];
+    sort($routeFiles);
+
+    foreach ($routeFiles as $routeFile) {
+        $name = basename($routeFile);
+
+        if ($name === 'helpers.php' || $name === 'auth.php') {
+            continue;
+        }
+
+        require $routeFile;
+    }
+}, [new RequestLogMiddleware(), new AuthMiddleware()]);
 
 // Any unmatched method and path ends as a JSON 404.
 Flight::route('*', function () {
     throw ApiException::notFound('Route not found');
-});
+})->addMiddleware(new RequestLogMiddleware());
 
 Flight::start();
