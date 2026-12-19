@@ -1,29 +1,17 @@
 <?php
 
-// TEMPORARY identification until the JWT middleware in Milestone 4: the caller sends the user id in X-User-Id.
+// Reads the authenticated user that AuthMiddleware stored in Flight for the current request.
 final class CurrentUser
 {
-    // Returns the identified user without password_hash, or null when the header is missing or unknown.
+    // Returns the authenticated user without password_hash, or null when no user is set.
     public static function get(): ?array
     {
-        $header = $_SERVER['HTTP_X_USER_ID'] ?? '';
+        $user = Flight::get('user');
 
-        if (!is_string($header) || $header === '' || !ctype_digit($header)) {
-            return null;
-        }
-
-        $user = (new UserDao())->getById((int) $header);
-
-        if ($user === null) {
-            return null;
-        }
-
-        unset($user['password_hash']);
-
-        return $user;
+        return is_array($user) ? $user : null;
     }
 
-    // Returns the identified user or stops the request with 401.
+    // Returns the authenticated user or throws 401 when no user is set.
     public static function getOrFail(): array
     {
         $user = self::get();
