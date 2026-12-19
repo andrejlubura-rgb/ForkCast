@@ -12,7 +12,7 @@ class CategoryApi
         tags: ['Categories'],
         summary: 'List all categories',
         description: 'Returns every category without paging. Any identified user.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -35,7 +35,7 @@ class CategoryApi
         tags: ['Categories'],
         summary: 'Get a category',
         description: 'Returns one category. Any identified user.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -65,7 +65,7 @@ class CategoryApi
         tags: ['Categories'],
         summary: 'Create a category',
         description: 'Creates a category. Admins only. The name must be unique.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             description: 'The new category.',
@@ -92,7 +92,7 @@ class CategoryApi
         tags: ['Categories'],
         summary: 'Update a category',
         description: 'Updates a category. Admins only. The name must stay unique.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -129,7 +129,7 @@ class CategoryApi
         tags: ['Categories'],
         summary: 'Delete a category',
         description: 'Deletes a category. Admins only. Returns 400 when the category still has recipes.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',

@@ -12,7 +12,7 @@ class IngredientApi
         tags: ['Ingredients'],
         summary: 'List recipe ingredients',
         description: 'Returns every ingredient line of a recipe. Any identified user.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -45,7 +45,7 @@ class IngredientApi
         tags: ['Ingredients'],
         summary: 'Add a recipe ingredient',
         description: 'Adds an ingredient line to a recipe. The owner of the recipe or an admin only.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -82,7 +82,7 @@ class IngredientApi
         tags: ['Ingredients'],
         summary: 'Update a recipe ingredient',
         description: 'Updates one ingredient line. The owner of its recipe or an admin only.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -119,7 +119,7 @@ class IngredientApi
         tags: ['Ingredients'],
         summary: 'Delete a recipe ingredient',
         description: 'Deletes an ingredient line. The owner of its recipe or an admin only. Returns 400 for the last ingredient of a recipe.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',

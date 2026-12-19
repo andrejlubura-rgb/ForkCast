@@ -12,7 +12,7 @@ class RecipeApi
         tags: ['Recipes'],
         summary: 'List recipes',
         description: 'Returns one page of recipes. Any identified user. Optional filters can narrow the list by title, category and owner.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'search',
@@ -72,7 +72,7 @@ class RecipeApi
         tags: ['Recipes'],
         summary: 'Get a recipe',
         description: 'Returns one recipe with its ingredient lines. Any identified user.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -102,7 +102,7 @@ class RecipeApi
         tags: ['Recipes'],
         summary: 'Create a recipe',
         description: 'Creates a recipe with at least one ingredient in one transaction. The caller is the owner and source is "own".',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             description: 'The new recipe.',
@@ -128,7 +128,7 @@ class RecipeApi
         tags: ['Recipes'],
         summary: 'Update a recipe',
         description: 'Updates a recipe. The owner of the recipe or an admin only. When ingredients are sent, they replace all existing ingredients in one transaction.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -165,7 +165,7 @@ class RecipeApi
         tags: ['Recipes'],
         summary: 'Delete a recipe',
         description: 'Deletes a recipe. The owner of the recipe or an admin only. Returns 400 when the recipe is used in a plan.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -203,7 +203,7 @@ class RecipeApi
         tags: ['Recipes'],
         summary: 'Import a TheMealDB meal',
         description: 'Looks up a TheMealDB meal and saves it as a recipe owned by the caller with source "mealdb". Importing the same meal twice returns the existing recipe with 200.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'externalId',

@@ -12,7 +12,7 @@ class ExternalApi
         tags: ['External'],
         summary: 'Search TheMealDB meals',
         description: 'Sends exactly one filter to TheMealDB. A name search returns full meals; category, area and ingredient filters return summaries. The result list can be empty.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'q',
@@ -79,7 +79,7 @@ class ExternalApi
         tags: ['External'],
         summary: 'Get a random TheMealDB meal',
         description: 'Returns one simplified meal from TheMealDB.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -104,7 +104,7 @@ class ExternalApi
         tags: ['External'],
         summary: 'Get a TheMealDB meal by id',
         description: 'Returns one simplified meal from TheMealDB.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',

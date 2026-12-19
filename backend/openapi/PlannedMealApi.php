@@ -12,7 +12,7 @@ class PlannedMealApi
         tags: ['Planned meals'],
         summary: 'List planned meals',
         description: 'Returns every planned meal of a plan, including the recipe title and image. The owner of the plan or an admin only.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -46,7 +46,7 @@ class PlannedMealApi
         tags: ['Planned meals'],
         summary: 'Add a planned meal',
         description: 'Adds a meal to a free slot of a plan. The owner of the plan or an admin only. The recipe must exist and one slot (day and meal type) holds one meal.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -83,7 +83,7 @@ class PlannedMealApi
         tags: ['Planned meals'],
         summary: 'Update a planned meal',
         description: 'Updates a planned meal. The owner of its plan or an admin only. The meal being updated does not count as occupying its own slot.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -120,7 +120,7 @@ class PlannedMealApi
         tags: ['Planned meals'],
         summary: 'Delete a planned meal',
         description: 'Deletes a planned meal. The owner of its plan or an admin only.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',

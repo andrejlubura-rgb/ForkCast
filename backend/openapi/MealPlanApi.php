@@ -12,7 +12,7 @@ class MealPlanApi
         tags: ['Meal plans'],
         summary: 'List meal plans',
         description: 'Returns one page of plans. A user sees only their own plans; an admin sees every plan.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'limit',
@@ -51,7 +51,7 @@ class MealPlanApi
         tags: ['Meal plans'],
         summary: 'Get a meal plan',
         description: 'Returns one plan with its planned meals. The owner of the plan or an admin only.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -82,7 +82,7 @@ class MealPlanApi
         tags: ['Meal plans'],
         summary: 'Create a meal plan',
         description: 'Creates a plan for the identified user. The week start date must be a Monday and the user may have only one plan per week.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             description: 'The new meal plan.',
@@ -108,7 +108,7 @@ class MealPlanApi
         tags: ['Meal plans'],
         summary: 'Update a meal plan',
         description: 'Updates a plan. The owner of the plan or an admin only. The week start date must be a Monday; the plan being updated does not count as an existing plan for that week.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -145,7 +145,7 @@ class MealPlanApi
         tags: ['Meal plans'],
         summary: 'Delete a meal plan',
         description: 'Deletes a plan together with its planned meals. The owner of the plan or an admin only.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -182,7 +182,7 @@ class MealPlanApi
         tags: ['Meal plans'],
         summary: 'Get a shopping list',
         description: 'Returns the grouped ingredients of all recipes in a plan. The owner of the plan or an admin only.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',

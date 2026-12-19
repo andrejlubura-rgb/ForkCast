@@ -7,18 +7,22 @@ use OpenApi\Attributes as OA;
 #[OA\Info(
     title: 'ForkCast API',
     version: '1.0.0',
-    description: 'REST API for ForkCast, a meal planner where users save recipes (their own or imported from TheMealDB), plan their week and get an automatic shopping list. Requests and responses are JSON. Until JWT authentication arrives in Milestone 4 the caller is identified by the temporary X-User-Id header.'
+    description: 'REST API for ForkCast, a meal planner where users save recipes (their own or imported from TheMealDB), plan their week and get an automatic shopping list. Requests and responses are JSON. Except for GET /, POST /auth/register and POST /auth/login, every endpoint requires the Authorization: Bearer <token> header.'
 )]
 #[OA\Server(
     url: 'http://localhost/forkcast/ForkCast/backend',
     description: 'This server'
 )]
 #[OA\SecurityScheme(
-    securityScheme: 'tempUser',
-    type: 'apiKey',
-    in: 'header',
-    name: 'X-User-Id',
-    description: 'Temporary identification until JWT (Milestone 4). Use 1 for the admin, 2 for a user.'
+    securityScheme: 'bearerAuth',
+    type: 'http',
+    scheme: 'bearer',
+    bearerFormat: 'JWT',
+    description: 'Log in with POST /auth/login and paste the token here'
+)]
+#[OA\Tag(
+    name: 'Authentication',
+    description: 'Registration, login and the current user.'
 )]
 #[OA\Tag(
     name: 'Users',
@@ -98,7 +102,7 @@ use OpenApi\Attributes as OA;
 )]
 #[OA\Schema(
     schema: 'UserInput',
-    description: 'User data for registration (POST) and update (PUT). The password is required on POST and optional on PUT.',
+    description: 'User data for admin creation (POST /users) and update (PUT /users/{id}). The password is required on POST and optional on PUT.',
     type: 'object',
     required: ['first_name', 'last_name', 'email'],
     properties: [
@@ -114,11 +118,54 @@ use OpenApi\Attributes as OA;
         ),
         new OA\Property(
             property: 'role',
-            description: 'Only an admin may change a role. On POST the role is always "user".',
+            description: 'Optional on POST; defaults to "user". Only an admin may set or change a role.',
             type: 'string',
             enum: ['admin', 'user'],
             example: 'user'
         ),
+    ]
+)]
+#[OA\Schema(
+    schema: 'LoginInput',
+    description: 'Credentials for POST /auth/login.',
+    type: 'object',
+    required: ['email', 'password'],
+    properties: [
+        new OA\Property(property: 'email', type: 'string', format: 'email', maxLength: 100, example: 'user1@forkcast.test'),
+        new OA\Property(property: 'password', type: 'string', maxLength: 72),
+    ]
+)]
+#[OA\Schema(
+    schema: 'RegisterInput',
+    description: 'Registration data for POST /auth/register. The new user always gets the role "user".',
+    type: 'object',
+    required: ['first_name', 'last_name', 'email', 'password'],
+    properties: [
+        new OA\Property(property: 'first_name', type: 'string', minLength: 1, maxLength: 50, example: 'Una'),
+        new OA\Property(property: 'last_name', type: 'string', minLength: 1, maxLength: 50, example: 'User'),
+        new OA\Property(property: 'email', type: 'string', format: 'email', maxLength: 100, example: 'user1@forkcast.test'),
+        new OA\Property(
+            property: 'password',
+            description: 'Stored with password_hash(); never returned.',
+            type: 'string',
+            minLength: 8,
+            maxLength: 72
+        ),
+    ]
+)]
+#[OA\Schema(
+    schema: 'AuthResponse',
+    description: 'A JWT and the public user, returned by registration and login.',
+    type: 'object',
+    required: ['token', 'user'],
+    properties: [
+        new OA\Property(
+            property: 'token',
+            description: 'JWT (HS256) valid for 24 hours. Send it as "Authorization: Bearer <token>".',
+            type: 'string',
+            example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+        ),
+        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
     ]
 )]
 #[OA\Schema(
@@ -526,7 +573,7 @@ use OpenApi\Attributes as OA;
 )]
 #[OA\Response(
     response: 'Unauthorized',
-    description: 'No identified user: the X-User-Id header is missing or does not match an existing user.',
+    description: 'Authentication failed: the Authorization bearer token is missing, invalid or expired, or the login credentials are invalid.',
     content: new OA\JsonContent(ref: '#/components/schemas/Error')
 )]
 #[OA\Response(
