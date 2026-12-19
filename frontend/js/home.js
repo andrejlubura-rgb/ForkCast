@@ -188,9 +188,16 @@
 
     $(document).on('view:loaded', function (event, viewName) {
         if (viewName === 'home') {
-            updateRecentLoop();
             pauseHiddenSections();
             holdFaqScrollTop();
+        }
+    });
+
+    // The marquee is measured after the visible layout exists, not while the
+    // home section is still hidden.
+    $(document).on('view:shown', function (event, viewName) {
+        if (viewName === 'home') {
+            window.requestAnimationFrame(updateRecentLoop);
         }
     });
 
