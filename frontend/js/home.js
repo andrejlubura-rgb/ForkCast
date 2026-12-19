@@ -206,4 +206,8 @@
         window.clearTimeout(resizeTimer);
         resizeTimer = window.setTimeout(updateRecentLoop, 200);
     });
+
+    // Lets the home page controller rebuild the loop after it renders cards from the API.
+    window.App = window.App || {};
+    window.App.homeMarquee = { refresh: updateRecentLoop };
 })(jQuery);

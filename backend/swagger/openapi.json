@@ -1301,6 +1301,79 @@
                 ]
             }
         },
+        "/public/recipes/recent": {
+            "get": {
+                "tags": [
+                    "Public"
+                ],
+                "summary": "List recent recipes",
+                "description": "Returns the newest recipes as public showcase cards with a short summary. No authentication needed.",
+                "operationId": "ed4dd7d20f8682a1228a8c169e77b270",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Number of recipes to return, 1 to 12. Default 8; values outside this range are clamped.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 12,
+                            "default": 8
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The newest recipes as showcase cards.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ShowcaseRecipe"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/public/meal-of-the-day": {
+            "get": {
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Get the meal of the day",
+                "description": "Returns one simplified TheMealDB meal, cached for the day, for the public showcase. No authentication needed.",
+                "operationId": "e5838dc46970ef84338d51ac2fe4e10d",
+                "responses": {
+                    "200": {
+                        "description": "The meal of the day.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShowcaseMeal"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "TheMealDB is unavailable. Returns the friendly message from docs/API.md.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/recipes": {
             "get": {
                 "tags": [
@@ -2649,6 +2722,95 @@
                     "id",
                     "name"
                 ]
+            },
+            "ShowcaseRecipe": {
+                "type": "object",
+                "description": "A public recipe card for the home page showcase, without user ids, author names or instructions.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Spaghetti Carbonara"
+                    },
+                    "category_name": {
+                        "type": "string",
+                        "example": "Pasta"
+                    },
+                    "prep_time_minutes": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 600,
+                        "example": 25
+                    },
+                    "servings": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20,
+                        "example": 4
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "Optional image URL; may be null.",
+                        "maxLength": 500,
+                        "example": "https://example.com/carbonara.jpg"
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "First 140 characters of the instructions, ending with \"...\" when cut; empty when there are no instructions.",
+                        "maxLength": 143
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "category_name",
+                    "prep_time_minutes",
+                    "servings",
+                    "summary"
+                ]
+            },
+            "ShowcaseMeal": {
+                "type": "object",
+                "description": "A public simplified TheMealDB meal for the home page showcase.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "example": "52893"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Spaghetti Carbonara"
+                    },
+                    "category": {
+                        "type": "string",
+                        "description": "May be null.",
+                        "example": "Pasta"
+                    },
+                    "area": {
+                        "type": "string",
+                        "description": "May be null.",
+                        "example": "Italian"
+                    },
+                    "thumbnail": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "Image URL from TheMealDB; may be null."
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "First 140 characters of the instructions, ending with \"...\" when cut; empty when there are no instructions.",
+                        "maxLength": 143
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "summary"
+                ]
             }
         },
         "responses": {
@@ -2734,6 +2896,10 @@
         {
             "name": "External",
             "description": "Read-only access to TheMealDB for searching, looking up and picking random meals."
+        },
+        {
+            "name": "Public",
+            "description": "Public showcase on the home page: recent recipes and the meal of the day. No authentication needed."
         }
     ]
 }

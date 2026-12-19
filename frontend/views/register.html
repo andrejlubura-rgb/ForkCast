@@ -1,4 +1,4 @@
-<!-- Register view. Uses native HTML5 validation only; the submit is wired to the API in Milestone 4. -->
+<!-- Register view: the form is submitted to the API by js/pages/register.js. -->
 <div class="auth-page auth-page-compact">
     <section class="auth-band" aria-labelledby="register-title">
         <div class="container">
@@ -42,13 +42,13 @@
                                             <div class="col-12 col-md-6">
                                                 <label class="form-label" for="register-first-name">First name</label>
                                                 <input class="form-control" type="text" id="register-first-name"
-                                                       name="first-name" autocomplete="given-name" required>
+                                                       name="first_name" autocomplete="given-name" required>
                                             </div>
 
                                             <div class="col-12 col-md-6">
                                                 <label class="form-label" for="register-last-name">Last name</label>
                                                 <input class="form-control" type="text" id="register-last-name"
-                                                       name="last-name" autocomplete="family-name" required>
+                                                       name="last_name" autocomplete="family-name" required>
                                             </div>
 
                                             <div class="col-12">

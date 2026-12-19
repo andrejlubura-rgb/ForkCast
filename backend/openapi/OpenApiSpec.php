@@ -52,6 +52,10 @@ use OpenApi\Attributes as OA;
     name: 'External',
     description: 'Read-only access to TheMealDB for searching, looking up and picking random meals.'
 )]
+#[OA\Tag(
+    name: 'Public',
+    description: 'Public showcase on the home page: recent recipes and the meal of the day. No authentication needed.'
+)]
 #[OA\Schema(
     schema: 'Error',
     description: 'Standard error response. Every error has an "error" message.',
@@ -563,6 +567,57 @@ use OpenApi\Attributes as OA;
             description: 'Image URL from TheMealDB; may be null.',
             type: 'string',
             format: 'uri'
+        ),
+    ]
+)]
+#[OA\Schema(
+    schema: 'ShowcaseRecipe',
+    description: 'A public recipe card for the home page showcase, without user ids, author names or instructions.',
+    type: 'object',
+    required: ['id', 'title', 'category_name', 'prep_time_minutes', 'servings', 'summary'],
+    properties: [
+        new OA\Property(property: 'id', type: 'integer', example: 1),
+        new OA\Property(property: 'title', type: 'string', example: 'Spaghetti Carbonara'),
+        new OA\Property(property: 'category_name', type: 'string', example: 'Pasta'),
+        new OA\Property(property: 'prep_time_minutes', type: 'integer', minimum: 1, maximum: 600, example: 25),
+        new OA\Property(property: 'servings', type: 'integer', minimum: 1, maximum: 20, example: 4),
+        new OA\Property(
+            property: 'image_url',
+            description: 'Optional image URL; may be null.',
+            type: 'string',
+            format: 'uri',
+            maxLength: 500,
+            example: 'https://example.com/carbonara.jpg'
+        ),
+        new OA\Property(
+            property: 'summary',
+            description: 'First 140 characters of the instructions, ending with "..." when cut; empty when there are no instructions.',
+            type: 'string',
+            maxLength: 143
+        ),
+    ]
+)]
+#[OA\Schema(
+    schema: 'ShowcaseMeal',
+    description: 'A public simplified TheMealDB meal for the home page showcase.',
+    type: 'object',
+    required: ['id', 'name', 'summary'],
+    properties: [
+        new OA\Property(property: 'id', type: 'string', example: '52893'),
+        new OA\Property(property: 'name', type: 'string', example: 'Spaghetti Carbonara'),
+        new OA\Property(property: 'category', description: 'May be null.', type: 'string', example: 'Pasta'),
+        new OA\Property(property: 'area', description: 'May be null.', type: 'string', example: 'Italian'),
+        new OA\Property(
+            property: 'thumbnail',
+            description: 'Image URL from TheMealDB; may be null.',
+            type: 'string',
+            format: 'uri'
+        ),
+        new OA\Property(
+            property: 'summary',
+            description: 'First 140 characters of the instructions, ending with "..." when cut; empty when there are no instructions.',
+            type: 'string',
+            maxLength: 143
         ),
     ]
 )]

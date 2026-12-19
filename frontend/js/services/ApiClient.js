@@ -58,7 +58,8 @@
     }
 
     // Applies the shared error rules and returns the rejection object for the page.
-    function handleFailure(xhr, path) {
+    // silent skips the global toast; the page still receives the rejection.
+    function handleFailure(xhr, path, silent) {
         var body = readErrorBody(xhr);
         var status = xhr.status || 0;
         var rejection = {
@@ -74,19 +75,19 @@
             }
             window.location.hash = '#login';
             rejection.error = 'Please log in again.';
-            if (App.ui) {
+            if (!silent && App.ui) {
                 App.ui.notify('Please log in again.', 'warning');
             }
         } else if (status === 403) {
             rejection.error = 'You are not allowed to do this.';
-            if (App.ui) {
+            if (!silent && App.ui) {
                 App.ui.notify('You are not allowed to do this.', 'warning');
             }
         } else if (status === 0 || status === 500 || status === 503) {
             if (!rejection.error) {
                 rejection.error = 'The server is not reachable.';
             }
-            if (App.ui) {
+            if (!silent && App.ui) {
                 App.ui.notify(rejection.error, 'danger');
             }
         }
@@ -95,9 +96,11 @@
     }
 
     // Sends one HTTP request and resolves with the parsed JSON response.
-    function request(method, path, params, body) {
+    // requestOptions.silent skips the global error toast.
+    function request(method, path, params, body, requestOptions) {
         var query = buildQuery(params);
         var token = getToken();
+        var silent = !!(requestOptions && requestOptions.silent);
         var options = {
             url: App.config.apiBase + path + (query ? '?' + query : ''),
             type: method,
@@ -117,14 +120,14 @@
         return $.ajax(options).then(function (data) {
             return data === undefined ? null : data;
         }, function (xhr) {
-            return $.Deferred().reject(handleFailure(xhr, path)).promise();
+            return $.Deferred().reject(handleFailure(xhr, path, silent)).promise();
         });
     }
 
     App.api = {
-        // GET request with optional query parameters.
-        get: function (path, params) {
-            return request('GET', path, params, null);
+        // GET request with optional query parameters; requestOptions.silent skips the error toast.
+        get: function (path, params, requestOptions) {
+            return request('GET', path, params, null, requestOptions);
         },
         // POST request with a JSON body.
         post: function (path, body) {

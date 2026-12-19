@@ -20,6 +20,7 @@ Flight::route('GET /', function () {
 // Public authentication routes.
 Flight::group('', function () {
     require __DIR__ . '/routes/auth.php';
+    require __DIR__ . '/routes/public.php';
 }, [new RequestLogMiddleware()]);
 
 // Protected routes: every other route file in alphabetical order.
@@ -30,7 +31,7 @@ Flight::group('', function () {
     foreach ($routeFiles as $routeFile) {
         $name = basename($routeFile);
 
-        if ($name === 'helpers.php' || $name === 'auth.php') {
+        if ($name === 'helpers.php' || $name === 'auth.php' || $name === 'public.php') {
             continue;
         }
 

@@ -264,6 +264,94 @@ try {
     checkStatus('GET /categories without a token returns 401', api($baseUrl, 'GET', '/categories'), 401);
     checkStatus('GET /categories as user 2 returns 200', api($baseUrl, 'GET', '/categories', $userToken), 200);
 
+    // --- Public showcase ----------------------------------------------------
+
+    $recentResponse = api($baseUrl, 'GET', '/public/recipes/recent');
+    $recentIsList = is_array($recentResponse['data'])
+        && $recentResponse['data'] === array_values($recentResponse['data']);
+    check(
+        'GET /public/recipes/recent without a token returns 200 and a list',
+        $recentResponse['status'] === 200 && $recentIsList,
+        'expected 200 with a JSON list, got ' . $recentResponse['status']
+    );
+
+    $limitedResponse = api($baseUrl, 'GET', '/public/recipes/recent?limit=99');
+    $limitedIsList = is_array($limitedResponse['data'])
+        && $limitedResponse['data'] === array_values($limitedResponse['data']);
+    $limitedCount = $limitedIsList ? count($limitedResponse['data']) : 0;
+    check(
+        'GET /public/recipes/recent?limit=99 returns at most 12 items',
+        $limitedResponse['status'] === 200 && $limitedIsList && $limitedCount <= 12,
+        'expected 200 with at most 12 items, got ' . $limitedResponse['status']
+            . ' with ' . $limitedCount . ' items'
+    );
+
+    $recentItems = array_merge(
+        $recentIsList ? $recentResponse['data'] : [],
+        $limitedIsList ? $limitedResponse['data'] : []
+    );
+    $forbiddenKeys = ['user_id', 'author_first_name', 'author_last_name', 'password_hash', 'email'];
+    $leakedKeys = [];
+
+    foreach ($recentItems as $recentItem) {
+        if (!is_array($recentItem)) {
+            continue;
+        }
+
+        foreach ($forbiddenKeys as $forbiddenKey) {
+            if (array_key_exists($forbiddenKey, $recentItem)) {
+                $leakedKeys[] = $forbiddenKey;
+            }
+        }
+    }
+
+    $leakedKeys = array_values(array_unique($leakedKeys));
+    check(
+        'GET /public/recipes/recent items contain no private keys',
+        $recentIsList && $limitedIsList && $leakedKeys === [],
+        $leakedKeys !== []
+            ? 'found keys: ' . implode(', ', $leakedKeys)
+            : 'one of the responses is not a list'
+    );
+
+    $mealResponse = api($baseUrl, 'GET', '/public/meal-of-the-day');
+
+    if ($mealResponse['status'] === 503) {
+        skip(
+            'GET /public/meal-of-the-day without a token returns 200 with id, name and thumbnail',
+            'TheMealDB is unavailable'
+        );
+        skip(
+            'GET /public/meal-of-the-day returns the same id on two consecutive calls',
+            'TheMealDB is unavailable'
+        );
+    } else {
+        $mealData = is_array($mealResponse['data']) ? $mealResponse['data'] : [];
+        $mealHasKeys = array_key_exists('id', $mealData)
+            && array_key_exists('name', $mealData)
+            && array_key_exists('thumbnail', $mealData);
+        check(
+            'GET /public/meal-of-the-day without a token returns 200 with id, name and thumbnail',
+            $mealResponse['status'] === 200 && $mealHasKeys,
+            'expected 200 with the keys id, name and thumbnail, got ' . $mealResponse['status']
+        );
+
+        $secondMealResponse = api($baseUrl, 'GET', '/public/meal-of-the-day');
+        $secondMealData = is_array($secondMealResponse['data']) ? $secondMealResponse['data'] : [];
+        $firstMealId = $mealData['id'] ?? null;
+        $secondMealId = $secondMealData['id'] ?? null;
+        check(
+            'GET /public/meal-of-the-day returns the same id on two consecutive calls',
+            $secondMealResponse['status'] === 200
+                && $firstMealId !== null
+                && $secondMealId === $firstMealId,
+            'first id ' . var_export($firstMealId, true)
+                . ', second id ' . var_export($secondMealId, true)
+        );
+    }
+
+    checkStatus('GET /recipes without a token returns 401', api($baseUrl, 'GET', '/recipes'), 401);
+
     // --- Categories ---------------------------------------------------------
 
     checkStatus(
