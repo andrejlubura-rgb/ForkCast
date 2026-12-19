@@ -8,7 +8,9 @@ Base URL (local): http://localhost/forkcast/ForkCast/backend
 - Errors always look like {"error": "message"}. Validation errors add "errors": {"field": "message"}.
 - 400 invalid input or a business rule is violated; 401 no identified user; 403 the user is not allowed; 404 not found; 500 unexpected error (generic message, no details); 503 TheMealDB unavailable.
 - Lists accept limit (default 20, max 100) and offset (default 0). Dates are YYYY-MM-DD. password_hash is never returned.
-- TEMPORARY until Milestone 4: the caller is identified by the header X-User-Id (id of an existing user). Missing or unknown id = 401. Milestone 4 replaces this with JWT.
+- Authentication: every route except GET /, POST /auth/register and POST /auth/login needs the header "Authorization: Bearer <token>". The token is a JWT (HS256) issued at login or registration with the claims sub (user id), role, iat and exp (24 hours). A missing, invalid or expired token gives 401. The user's current role is read from the database on every request.
+- Admin-only routes return 403 for any other role. Ownership rules (own recipes, own plans, own profile) are checked in the services and also return 403.
+- Access levels: public, user (any logged-in user), admin, owner-or-admin, self-or-admin.
 - Access: public, user (any identified user), admin, owner-or-admin, self-or-admin.
 
 ## Users
@@ -16,10 +18,11 @@ Base URL (local): http://localhost/forkcast/ForkCast/backend
 |---|---|---|---|---|
 | GET | /users | admin | 200 list | 401, 403 |
 | GET | /users/{id} | self-or-admin | 200 | 401, 403, 404 |
-| POST | /users | public | 201 | 400 |
+| POST | /users | admin | 201 | 400 |
 | PUT | /users/{id} | self-or-admin | 200 | 400, 401, 403, 404 |
 | DELETE | /users/{id} | admin | 200 | 400, 401, 403, 404 |
 Rules: first_name and last_name 1-50 chars; email valid, max 100, unique; password 8-72 chars (stored with password_hash(), optional on PUT); POST always creates role "user"; only an admin may change a role (otherwise 403). DELETE is 400 if a database constraint blocks it (the user's recipes are used in other users' plans).
+POST /users creates a user with an optional role (user or admin, default user). Registration is POST /auth/register.
 
 ## Categories
 | Method | Path | Access | Success | Errors |
@@ -83,3 +86,16 @@ Query for search: exactly one of q (by name), category, area, ingredient; otherw
 Simplified meal object: {id, name, category, area, instructions, thumbnail, tags, ingredients: [{name, measure}]}. Filter results (category, area, ingredient) only contain {id, name, thumbnail}.
 TheMealDB: base URL and key from config (mealdb.base_url, mealdb.api_key, mealdb.timeout). Endpoints: search.php?s=, filter.php?c= or a= or i=, lookup.php?i=, random.php. A meal has strIngredient1..20 and strMeasure1..20; skip empty or null ones. "meals" can be null: empty list for searches, 404 for a lookup. Timeout 5 seconds, connect timeout 3. A cURL error, a non-200 status or invalid JSON: write to the error log and answer 503 "TheMealDB is unavailable right now. You can still add your own recipes."
 Import (POST /recipes/import/{externalId}): look the meal up; if the caller already imported it, return the existing recipe with 200. Otherwise find the category by name (case-insensitive), create it if missing, and create the recipe with the caller as owner, source "mealdb", external_id, title strMeal, instructions strInstructions, thumbnail as image_url, prep_time_minutes 30 and servings 4 (TheMealDB has neither), plus all ingredients, in one transaction.
+
+## Authentication
+| Method | Path | Access | Success | Errors |
+|---|---|---|---|---|
+| POST | /auth/register | public | 201 {token, user} | 400 |
+| POST | /auth/login | public | 200 {token, user} | 400, 401 |
+| GET | /auth/me | user | 200 user | 401 |
+Rules: register uses the same validation as users (first_name, last_name, email, password) and always creates role "user". Login gives 401 "Invalid email or password" for an unknown email and for a wrong password alike. The token response is {"token": "...", "user": {...}} and never contains password_hash.
+
+## Logging
+- backend/logs/info.log: every request as "METHOD /path STATUS user=ID role=ROLE NNms" (user=- role=- when nobody is logged in), successful logins and registrations, successful external API calls.
+- backend/logs/error.log: unhandled exceptions and database errors (class, message, file and line), failed logins (email and ip, never the password), rejected requests (401 and 403, with the reason), external API failures.
+- Responses never contain stack traces, SQL or file paths.
