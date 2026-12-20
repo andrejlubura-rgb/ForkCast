@@ -2050,21 +2050,10 @@ main {
     max-width: 40rem;
 }
 
-/* Toolbar above the week: week buttons, the week label and the progress. */
+/* The toolbar above the week: plan selector, the week label and the progress. */
 .planner-weekbar {
     border-radius: 1.35rem;
     box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.35);
-}
-
-/* The three week buttons fill the row on phones and keep their width above. */
-.planner-week-nav {
-    width: 100%;
-}
-
-@media (min-width: 576px) {
-    .planner-week-nav {
-        width: auto;
-    }
 }
 
 .planner-week-label {
@@ -2101,33 +2090,65 @@ main {
     border-radius: 999px;
 }
 
-/* One day of the plan. */
-.planner-day {
-    border-radius: 1.35rem;
-    box-shadow: 0 0.85rem 2rem rgba(0, 0, 0, 0.28);
+/*
+ * Weekly grid: rows are the meal types, columns are Monday to Sunday. The table fills its
+ * card at every width (fixed layout), so the section never needs a scroll bar of its own.
+ */
+.planner-grid-card {
+    overflow: hidden;
 }
 
-.planner-day-name {
+.planner-grid {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.planner-grid > :not(caption) > * > * {
+    padding: 0.35rem;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+    border-right: 1px solid var(--bs-border-color);
+}
+
+/* Every column is divided from the next one, the meal label column included. */
+.planner-grid > :not(caption) > * > *:last-child {
+    border-right: 0;
+}
+
+/* The "Meal" header and the breakfast to snack labels sit centered in their cells. */
+.planner-grid thead th,
+.planner-grid tbody th {
     color: var(--bs-body-color);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+    text-align: center;
 }
 
-.planner-day-date {
+.planner-grid thead th {
+    font-size: 0.85rem;
+}
+
+.planner-grid thead th.planner-grid-corner,
+.planner-grid tbody th.planner-grid-meal {
+    width: 11%;
     color: #9fb2a5;
-    font-weight: 600;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
 }
 
 /*
  * A single meal slot. The same box is used for a planned meal and for the
- * "add meal" button of an empty slot, so both line up in the day grid.
+ * "add meal" button of an empty slot, so both line up in their grid cell.
  */
 .planner-slot {
     display: flex;
     flex-direction: column;
     width: 100%;
     height: 100%;
-    padding: 0.8rem 0.9rem;
+    padding: 0.6rem;
     border: 1px solid var(--fc-line);
     border-radius: 1rem;
     background-color: rgba(255, 255, 255, 0.025);
@@ -2136,32 +2157,35 @@ main {
     text-align: left;
 }
 
-.planner-slot-type {
-    display: block;
-    margin-bottom: 0.3rem;
-    color: #9fb2a5;
-    font-size: 0.65rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    line-height: 1.2;
-    text-transform: uppercase;
-}
-
 /* A planned meal gets a soft green tint so filled slots stand out. */
 .planner-slot-filled {
+    position: relative;
     border-color: rgba(143, 223, 174, 0.22);
     background-color: rgba(143, 223, 174, 0.06);
 }
 
-/* Square thumbnail next to the meal name; object-fit keeps it from stretching. */
+/* Meal thumbnail; it keeps a square shape and sits just inside the slot edges. */
 .planner-slot-img {
-    flex: 0 0 auto;
-    width: 3.5rem;
-    height: 3.5rem;
+    display: block;
+    width: 90%;
+    margin-inline: auto;
+    height: auto;
+    aspect-ratio: 1 / 1;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 0.75rem;
     background-color: #202b25;
     object-fit: cover;
+}
+
+/* The ingredient rows sit on the card surface, so they keep no background of their own. */
+.planner-shopping-item {
+    background-color: transparent;
+}
+
+/* Checked shopping list items are struck through; the ticks live only in this browser tab. */
+.planner-shopping-item .form-check-input:checked + .form-check-label {
+    color: #9fb2a5;
+    text-decoration: line-through;
 }
 
 .planner-slot-meal {
@@ -2195,16 +2219,33 @@ main {
     font-weight: 600;
 }
 
-/* Remove control in the top-right corner of a planned meal. */
+/* Remove control floating over the top-right corner of a planned meal. */
 .planner-slot-remove {
-    flex: 0 0 auto;
-    margin: -0.2rem -0.25rem 0 0;
-    padding: 0.5rem;
-    font-size: 0.85rem;
+    --bs-btn-close-opacity: 1;
+    --bs-btn-close-hover-opacity: 1;
+    --bs-btn-close-focus-opacity: 1;
+
+    position: absolute;
+    top: 0.2rem;
+    right: 0.2rem;
+    margin: 0;
+    padding: 0.4rem;
+    font-size: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    background-color: rgba(17, 24, 21, 0.92);
+}
+
+.planner-slot-remove:hover,
+.planner-slot-remove:focus-visible {
+    border-color: rgba(255, 255, 255, 0.65);
+    background-color: #111815;
 }
 
 /* Empty slot: a dashed button that opens the add-meal modal. */
 .planner-slot-empty {
+    align-items: center;
+    justify-content: center;
     border-style: dashed;
     border-color: rgba(255, 255, 255, 0.2);
     background-color: transparent;
@@ -2221,8 +2262,8 @@ main {
 .planner-slot-empty-action {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.35rem;
-    margin-top: auto;
     color: #8fdfae;
     font-size: 0.9rem;
     font-weight: 700;
@@ -2238,6 +2279,121 @@ main {
 .planner-page button:focus-visible {
     outline: 3px solid rgba(246, 153, 63, 0.85);
     outline-offset: 3px;
+}
+
+/*
+ * Below large screens the columns narrow: tighter cells, a narrower label column and
+ * smaller slots, labels and remove controls so the seven days still fit.
+ */
+@media (max-width: 991.98px) {
+    .planner-grid > :not(caption) > * > * {
+        padding: 0.25rem;
+    }
+
+    .planner-grid thead th {
+        font-size: 0.78rem;
+    }
+
+    .planner-grid thead th.planner-grid-corner,
+    .planner-grid tbody th.planner-grid-meal {
+        width: 15%;
+        font-size: 0.6rem;
+        letter-spacing: 0.04em;
+    }
+
+    .planner-slot {
+        padding: 0.4rem 0.35rem;
+    }
+
+    .planner-slot-remove {
+        top: 0.15rem;
+        right: 0.15rem;
+        padding: 0.25rem;
+        font-size: 0.7rem;
+    }
+
+    .planner-slot-meal {
+        font-size: 0.85rem;
+    }
+
+    .planner-slot-meta {
+        font-size: 0.7rem;
+    }
+}
+
+/* Small tablets and large phones: the container stops at 540px, so cells get compact. */
+@media (max-width: 767.98px) {
+    .planner-grid thead th {
+        font-size: 0.7rem;
+    }
+
+    .planner-slot {
+        padding: 0.3rem 0.25rem;
+    }
+
+    .planner-slot-remove {
+        top: 0.1rem;
+        right: 0.1rem;
+        padding: 0.2rem;
+        font-size: 0.65rem;
+    }
+
+    .planner-slot-meal {
+        font-size: 0.78rem;
+    }
+
+    /* Servings would break mid-word inside the narrow slots; the title carries the cell. */
+    .planner-slot-meta {
+        display: none;
+    }
+}
+
+/* Phones: the seven day columns stay on screen together, so everything gets smaller. */
+@media (max-width: 575.98px) {
+    .planner-grid > :not(caption) > * > * {
+        padding: 0.125rem;
+    }
+
+    .planner-grid thead th {
+        font-size: 0.68rem;
+    }
+
+    .planner-grid thead th time {
+        font-size: 0.58rem;
+        letter-spacing: 0;
+    }
+
+    .planner-grid thead th.planner-grid-corner,
+    .planner-grid tbody th.planner-grid-meal {
+        width: 16%;
+        font-size: 0.62rem;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    .planner-slot {
+        padding: 0.25rem 0.2rem;
+        border-radius: 0.5rem;
+    }
+
+    .planner-slot-img {
+        border-radius: 0.4rem;
+    }
+
+    .planner-slot-remove {
+        top: 0.05rem;
+        right: 0.05rem;
+        padding: 0.15rem;
+        font-size: 0.6rem;
+    }
+
+    .planner-slot-empty {
+        min-height: 2.25rem;
+    }
+
+    .planner-slot-meal {
+        font-size: 0.68rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
