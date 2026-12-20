@@ -1718,12 +1718,6 @@ main {
  * from the Buttons section, so they match every other view.
  * ------------------------------------------------------------------ */
 
-/* Description copied from the recipe card; keep it to a comfortable line length. */
-.recipe-detail-description {
-    max-width: 40rem;
-    line-height: 1.6;
-}
-
 /* ------------------------------------------------------------------
  * Recipes page
  * The source tabs and the "New recipe" action use the shared button

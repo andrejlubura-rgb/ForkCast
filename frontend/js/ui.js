@@ -1,5 +1,5 @@
 /*
- * ForkCast shared UI helpers: HTML escaping, toasts, form errors and busy buttons.
+ * ForkCast shared UI helpers: HTML escaping, toasts, form errors, busy buttons and instruction steps.
  */
 (function (window, $) {
     'use strict';
@@ -14,6 +14,12 @@
         info: { background: 'text-bg-info', close: 'btn-close-white' }
     };
 
+    // Text that is only a step label, such as "STEP 1", "Step 2:" or "1." / "2)".
+    var stepLabelPattern = /^(?:step\s*\d+\s*[:.)-]?|\d+\s*[.):])$/i;
+
+    // Longest instruction text kept as one step before it is split into sentences.
+    var MAX_SINGLE_STEP_LENGTH = 120;
+
     // Escapes text so values from the API can be placed safely into HTML strings.
     function esc(text) {
         if (text === null || text === undefined) {
@@ -26,6 +32,48 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
+    }
+
+    // Splits one long text into sentences at ". ", "! " or "? " followed by a capital letter or a digit.
+    // The lookahead leaves abbreviations and decimal numbers such as 0.5 in one piece.
+    function splitSentences(value) {
+        var pattern = /[.!?]+\s+(?=[A-Z0-9])/g;
+        var parts = [];
+        var start = 0;
+        var match;
+
+        while ((match = pattern.exec(value)) !== null) {
+            parts.push(value.slice(start, match.index + match[0].length));
+            start = pattern.lastIndex;
+        }
+
+        parts.push(value.slice(start));
+
+        return parts;
+    }
+
+    // Returns instruction text as a list of steps: one per line without empty lines or
+    // step labels. A single long part without line breaks is split into sentences.
+    function steps(value) {
+        var result = [];
+
+        String(value === null || value === undefined ? '' : value).split(/\r?\n/).forEach(function (part) {
+            var step = String(part).trim();
+
+            if (step !== '' && !stepLabelPattern.test(step)) {
+                result.push(step);
+            }
+        });
+
+        if (result.length === 1 && result[0].length > MAX_SINGLE_STEP_LENGTH) {
+            result = splitSentences(result[0]).map(function (part) {
+                return String(part).trim();
+            }).filter(function (step) {
+                return step !== '' && !stepLabelPattern.test(step);
+            });
+        }
+
+        return result;
     }
 
     // Shows a Bootstrap toast in #app-toasts; type is success, danger, warning or info.
@@ -148,6 +196,8 @@
     App.ui = {
         // HTML-escapes a value.
         esc: esc,
+        // Returns instruction text as an array of steps.
+        steps: steps,
         // Shows a toast message.
         notify: notify,
         // Shows API validation errors in a form.
