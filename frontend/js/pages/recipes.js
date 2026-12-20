@@ -20,6 +20,7 @@
     var $empty = null;
     var $prev = null;
     var $next = null;
+    var $page = null;
 
     // Offset of the page being shown and whether the My recipes tab is active.
     var offset = 0;
@@ -145,10 +146,16 @@
             + '</div>';
     }
 
+    // Shows the number of the page currently being viewed between Previous and Next.
+    function updatePage() {
+        $page.text('Page ' + (Math.floor(offset / PAGE_SIZE) + 1));
+    }
+
     // Enables Previous when a previous page exists and Next when the last page was full.
     function updatePaging(hasMore) {
         var hasPrev = offset > 0;
 
+        updatePage();
         $prev.prop('disabled', !hasPrev).closest('.page-item').toggleClass('disabled', !hasPrev);
         $next.prop('disabled', !hasMore).closest('.page-item').toggleClass('disabled', !hasMore);
     }
@@ -223,6 +230,7 @@
     // Reloads the list from the first page after a filter changed.
     function reloadFromStart() {
         offset = 0;
+        updatePage();
         loadRecipes();
     }
 
@@ -274,6 +282,7 @@
         $empty = $view.find('#recipes-empty');
         $prev = $view.find('#recipes-prev');
         $next = $view.find('#recipes-next');
+        $page = $view.find('#recipes-page');
 
         // The view is loaded once, so the delegated handlers are bound once.
         $section.on('input', '#recipes-search', reloadFromStart);
@@ -288,6 +297,7 @@
         mine = false;
         updateTabs();
         offset = 0;
+        updatePage();
         loadCategories();
         loadRecipes();
     }

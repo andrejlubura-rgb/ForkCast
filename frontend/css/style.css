@@ -1724,8 +1724,12 @@ main {
  * style from the Buttons section; the pager keeps its own theme.
  * ------------------------------------------------------------------ */
 
-/* Page selector: same green palette and focus treatment as the rest of the page. */
-#recipes-pagination .pagination {
+/*
+ * Page selectors: same green palette and focus treatment as the rest of the
+ * page, so the current page is theme green instead of Bootstrap's blue.
+ */
+#recipes-pagination .pagination,
+#discover-pagination .pagination {
     --bs-pagination-color: #9fe3b9;
     --bs-pagination-bg: transparent;
     --bs-pagination-border-color: var(--bs-border-color);
@@ -1743,7 +1747,8 @@ main {
     --bs-pagination-disabled-border-color: var(--bs-border-color);
 }
 
-#recipes-pagination .page-link {
+#recipes-pagination .page-link,
+#discover-pagination .page-link {
     font-weight: 600;
 }
 
