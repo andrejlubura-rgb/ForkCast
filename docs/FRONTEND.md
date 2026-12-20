@@ -1,10 +1,10 @@
 # ForkCast frontend architecture (Milestone 4)
 
 ## Files and load order (index.html)
-jQuery, Bootstrap bundle, then: js/config.js, js/ui.js, js/services/ApiClient.js, js/services/AuthService.js, js/services/CategoriesApi.js, js/services/UsersApi.js, js/services/RecipesApi.js, js/services/PlansApi.js, js/services/ExternalApi.js, js/router.js, js/navbarAuth.js, js/navbar.js, js/home.js, js/app.js. Page controllers js/pages/<view>.js are loaded by the router (with $.getScript) the first time a view is opened.
+jQuery, Bootstrap bundle, then: js/config.js, js/ui.js, js/services/ApiClient.js, js/services/AuthService.js, js/services/CategoriesApi.js, js/services/UsersApi.js, js/services/RecipesApi.js, js/services/PlansApi.js, js/services/ExternalApi.js, js/services/ShowcaseApi.js, js/router.js, js/navbarAuth.js, js/navbar.js, js/home.js, js/app.js. Page controllers js/pages/<view>.js are loaded by the router (with $.getScript) the first time a view is opened.
 
 ## Global object
-Plain scripts, one global object App: App.config, App.ui, App.api, App.auth, App.services.{categories, users, recipes, plans, external}, App.pages.<viewName>.
+Plain scripts, one global object App: App.config, App.ui, App.api, App.auth, App.services.{categories, users, recipes, plans, external, showcase}, App.pages.<viewName>.
 
 ## Rules
 - Only js/services/*.js talk to the backend. Views, pages and the router never use $.ajax, $.get, $.post or fetch for API data (the router may load view HTML files).
@@ -24,7 +24,7 @@ Plain scripts, one global object App: App.config, App.ui, App.api, App.auth, App
 |---|---|---|
 | login | POST /auth/login | Save token and user, go to #recipes. Show errors in the form. |
 | register | POST /auth/register | Save token and user, go to #recipes. Show field errors. |
-| home | GET /external/meals/random, GET /recipes?limit=8 (only when logged in) | Logged in: Meal of the day card and the Recently added row built from the API. Guest: hide both sections and show the register and login buttons. |
+| home | Logged in: GET /external/meals/random, GET /recipes?limit=8, GET /plans (planner preview). Guest: GET /public/meal-of-the-day, GET /public/recipes/recent. | Logged in: full cards, planner preview. Guest: the same cards built from the public data (a short summary instead of full details), card buttons say "Log in to view" and go to #login, the planner preview stays hidden, no calls to protected endpoints. |
 | recipes | GET /categories, GET /recipes?search&category_id&mine&limit=12&offset | Cards from the API, filters, All and My recipes tabs, Previous and Next paging (Next is disabled when fewer than limit results come back), "New recipe" button. |
 | recipe | GET /recipes/{id} (id from #recipe?id=) | Fill the page. Edit and Delete buttons only for the owner or an admin. Delete confirms, calls DELETE /recipes/{id}, goes to #recipes, shows API errors. "Add to plan" modal: GET /plans for the select, POST /plans/{planId}/meals. |
 | recipe-form | GET /categories, POST /recipes, GET /recipes/{id}, PUT /recipes/{id} | Create, or edit when #recipe-form?id= is present. Add and remove ingredient rows. Validate like docs/API.md. On success go to #recipe?id=. |

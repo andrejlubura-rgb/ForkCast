@@ -8,7 +8,7 @@ Base URL (local): http://localhost/forkcast/ForkCast/backend
 - Errors always look like {"error": "message"}. Validation errors add "errors": {"field": "message"}.
 - 400 invalid input or a business rule is violated; 401 no identified user; 403 the user is not allowed; 404 not found; 500 unexpected error (generic message, no details); 503 TheMealDB unavailable.
 - Lists accept limit (default 20, max 100) and offset (default 0). Dates are YYYY-MM-DD. password_hash is never returned.
-- Authentication: every route except GET /, POST /auth/register and POST /auth/login needs the header "Authorization: Bearer <token>". The token is a JWT (HS256) issued at login or registration with the claims sub (user id), role, iat and exp (24 hours). A missing, invalid or expired token gives 401. The user's current role is read from the database on every request.
+- Authentication: every route except GET /, POST /auth/register, POST /auth/login, GET /public/recipes/recent and GET /public/meal-of-the-day needs the header "Authorization: Bearer <token>". The token is a JWT (HS256) issued at login or registration with the claims sub (user id), role, iat and exp (24 hours). A missing, invalid or expired token gives 401. The user's current role is read from the database on every request.
 - Admin-only routes return 403 for any other role. Ownership rules (own recipes, own plans, own profile) are checked in the services and also return 403.
 - Access levels: public, user (any logged-in user), admin, owner-or-admin, self-or-admin.
 - Access: public, user (any identified user), admin, owner-or-admin, self-or-admin.
@@ -94,6 +94,13 @@ Import (POST /recipes/import/{externalId}): look the meal up; if the caller alre
 | POST | /auth/login | public | 200 {token, user} | 400, 401 |
 | GET | /auth/me | user | 200 user | 401 |
 Rules: register uses the same validation as users (first_name, last_name, email, password) and always creates role "user". Login gives 401 "Invalid email or password" for an unknown email and for a wrong password alike. The token response is {"token": "...", "user": {...}} and never contains password_hash.
+
+## Public showcase
+| Method | Path | Access | Success | Errors |
+|---|---|---|---|---|
+| GET | /public/recipes/recent | public | 200 list | none |
+| GET | /public/meal-of-the-day | public | 200 meal | 503 |
+Rules: recent takes limit (1-12, default 8; larger values are reduced to 12) and returns, for the newest recipes, only id, title, category_name, prep_time_minutes, servings, image_url and summary (the first 140 characters of the instructions, ending with "..." when cut). It never returns user ids, author names or other user data. meal-of-the-day returns one TheMealDB meal as {id, name, category, area, thumbnail, summary} (summary = first 140 characters of the instructions). It is the same meal for everybody for the whole day: the first request of the day fetches a random meal from TheMealDB and stores it in a file in the system temp folder; later requests that day read the file. If the file cannot be written, fetch a random meal directly. A TheMealDB failure gives the usual 503 with the friendly message.
 
 ## Logging
 - backend/logs/info.log: every request as "METHOD /path STATUS user=ID role=ROLE NNms" (user=- role=- when nobody is logged in), successful logins and registrations, successful external API calls.

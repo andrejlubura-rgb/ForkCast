@@ -86,7 +86,7 @@ Planned later (do not implement before the milestone)
 
 ## Backend rules (Milestone 4 additions)
 - JWT (firebase/php-jwt, HS256): JwtService issues and verifies tokens; the secret and expiry come only from backend/config/config.php. AuthService handles register and login (password_hash and password_verify).
-- Middleware in backend/middleware/: AuthMiddleware (401), RoleMiddleware (403), RequestLogMiddleware (info log), ErrorHandlerMiddleware (JSON errors, error log). index.php registers them: public routes (GET /, auth routes), then one protected group with AuthMiddleware. Admin-only routes add RoleMiddleware(['admin']).
+- Middleware in backend/middleware/: AuthMiddleware (401), RoleMiddleware (403), RequestLogMiddleware (info log), ErrorHandlerMiddleware (JSON errors, error log). index.php registers them: public routes (GET /, auth routes, public showcase routes), then one protected group with AuthMiddleware. Admin-only routes add RoleMiddleware(['admin']).
 - CurrentUser returns the user that AuthMiddleware stored with Flight::set('user'). There is no X-User-Id header any more.
 - Logging goes through Logger only, with the formats in docs/API.md. Never log passwords, tokens or the JWT secret.
 
