@@ -50,6 +50,9 @@
         radial-gradient(circle at 8% 4%, rgba(246, 153, 63, 0.16), transparent 32%),
         radial-gradient(circle at 92% 12%, rgba(47, 133, 90, 0.34), transparent 40%),
         linear-gradient(135deg, #101713 0%, #17261d 100%);
+
+    /* Height of the sticky header at its tallest (mobile, with the menu button). */
+    --fc-header-height: 5.6rem;
 }
 
 /* Headings and other display text use the tighter, geometric typeface. */
@@ -940,6 +943,25 @@ main {
     .recipe-card:focus-within .recipe-card-img {
         transform: none;
     }
+}
+
+/* ------------------------------------------------------------------
+ * Paged result grids (Recipes and Discover)
+ * While a new page loads the old cards stay in place, dimmed and
+ * ignoring pointer events, so the grid never jumps to a spinner.
+ * ------------------------------------------------------------------ */
+.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+/*
+ * Results block that the pager scrolls back to. The scroll margin equals the
+ * height of the sticky header plus 1rem, so the top of the results lands
+ * just below the header instead of underneath it.
+ */
+.scroll-target {
+    scroll-margin-top: calc(var(--fc-header-height) + 1rem);
 }
 
 /* ------------------------------------------------------------------

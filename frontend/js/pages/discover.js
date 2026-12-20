@@ -20,6 +20,7 @@
     var PAGE_WINDOW = 5;
 
     var $section = null;
+    var $target = null;
     var $search = null;
     var $searchBy = null;
     var $submit = null;
@@ -28,7 +29,6 @@
     var $pagination = null;
     var $paginationList = null;
     var $grid = null;
-    var $loading = null;
     var $empty = null;
     var $error = null;
     var $imported = null;
@@ -107,16 +107,6 @@
         $count.text('').addClass('d-none');
         $pagination.addClass('d-none');
         $paginationList.empty();
-    }
-
-    // Shows the loading spinner in place of the grid while a request is in progress.
-    function setLoading(busy) {
-        $loading.toggleClass('d-none', !busy);
-        $grid.toggleClass('d-none', busy);
-
-        if (busy) {
-            hidePaging();
-        }
     }
 
     // Shows the TheMealDB unavailable alert together with the message from the API.
@@ -271,6 +261,7 @@
         });
 
         $grid.html(html);
+        $grid.removeClass('is-loading');
         $empty.toggleClass('d-none', results.length > 0);
         renderPaging();
         bindImageFallback();
@@ -295,7 +286,7 @@
         results = [];
         resultsFallback = null;
         currentPage = 1;
-        $grid.empty();
+        $grid.empty().removeClass('is-loading');
         hidePaging();
 
         if (rejection && rejection.status === 503) {
@@ -340,7 +331,8 @@
         current = requestNumber + 1;
         requestNumber = current;
         clearAlerts();
-        setLoading(true);
+        hidePaging();
+        $grid.addClass('is-loading');
         App.ui.setBusy($submit, true);
 
         App.services.external.search(params)
@@ -349,7 +341,6 @@
                     return;
                 }
 
-                setLoading(false);
                 setResults(Array.isArray(list) ? list : [], fallback);
             })
             .fail(function (rejection) {
@@ -357,7 +348,6 @@
                     return;
                 }
 
-                setLoading(false);
                 handleListFailure(rejection);
             })
             .always(function () {
@@ -376,7 +366,8 @@
         current = requestNumber + 1;
         requestNumber = current;
         clearAlerts();
-        setLoading(true);
+        hidePaging();
+        $grid.addClass('is-loading');
         App.ui.setBusy($random, true);
 
         App.services.external.random()
@@ -384,8 +375,6 @@
                 if (current !== requestNumber) {
                     return;
                 }
-
-                setLoading(false);
 
                 if (!meal || typeof meal !== 'object') {
                     setResults([], null);
@@ -399,7 +388,6 @@
                     return;
                 }
 
-                setLoading(false);
                 handleListFailure(rejection);
             })
             .always(function () {
@@ -421,25 +409,11 @@
         currentPage = 1;
         $search.val('');
         $searchBy.val('q');
-        $grid.empty().removeClass('d-none');
-        $loading.addClass('d-none');
+        $grid.empty().removeClass('is-loading');
         $empty.addClass('d-none');
         hidePaging();
         clearAlerts();
         $search.trigger('focus');
-    }
-
-    // Scrolls the top of the result grid into view below the sticky site header.
-    function scrollToResults() {
-        var header = document.querySelector('.site-header');
-        var offset = header ? header.getBoundingClientRect().height : 0;
-        var top = $grid.offset().top - offset - 12;
-
-        if (typeof window.scrollTo !== 'function') {
-            return;
-        }
-
-        window.scrollTo({ top: top > 0 ? top : 0, behavior: 'smooth' });
     }
 
     // Shows the clicked page of the stored results: only the grid and the paging are updated.
@@ -454,7 +428,10 @@
         }
 
         renderPage(page);
-        scrollToResults();
+
+        window.requestAnimationFrame(function () {
+            App.ui.scrollToTop($target);
+        });
     }
 
     // Imports the meal of the clicked button, then shows the success alert with a link to the new recipe.
@@ -666,7 +643,7 @@
         $pagination = $view.find('#discover-pagination');
         $paginationList = $view.find('#discover-pagination .pagination');
         $grid = $view.find('#discover-grid');
-        $loading = $view.find('#discover-loading');
+        $target = $view.find('.scroll-target');
         $empty = $view.find('#discover-empty');
         $error = $view.find('#discover-error');
         $imported = $view.find('#discover-imported');

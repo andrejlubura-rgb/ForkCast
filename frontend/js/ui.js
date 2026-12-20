@@ -193,6 +193,21 @@
             .removeData('fc-original-html');
     }
 
+    // Scrolls a results block to the top of the viewport, below the sticky header.
+    // Always scrolls; uses an instant jump when the user prefers reduced motion.
+    function scrollToTop($target) {
+        var target = $target && $target[0];
+
+        if (!target) {
+            return;
+        }
+
+        target.scrollIntoView({
+            block: 'start',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        });
+    }
+
     App.ui = {
         // HTML-escapes a value.
         esc: esc,
@@ -203,6 +218,8 @@
         // Shows API validation errors in a form.
         showErrors: showErrors,
         // Toggles the busy state of a button.
-        setBusy: setBusy
+        setBusy: setBusy,
+        // Scrolls a results block into view below the sticky header.
+        scrollToTop: scrollToTop
     };
 })(window, jQuery);

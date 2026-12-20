@@ -21,6 +21,7 @@
     var $prev = null;
     var $next = null;
     var $page = null;
+    var $target = null;
 
     // Offset of the page being shown and whether the My recipes tab is active.
     var offset = 0;
@@ -181,17 +182,20 @@
         });
 
         $grid.html(html);
+        $grid.removeClass('is-loading');
         $empty.toggleClass('d-none', recipes.length > 0);
         // Fewer results than the page size means this is the last page.
         updatePaging(recipes.length >= PAGE_SIZE);
     }
 
     // Loads the current page of recipes with the active search, category and tab filters.
-    function loadRecipes() {
+    // scrollAfterRender is true only when the user moved to another page with Previous or Next.
+    function loadRecipes(scrollAfterRender) {
         var params = { limit: PAGE_SIZE, offset: offset };
         var search = String($search.val() || '').trim();
         var categoryId = text($category.val());
         var current = requestNumber + 1;
+        var shouldScroll = scrollAfterRender === true;
 
         requestNumber = current;
 
@@ -207,6 +211,8 @@
             params.mine = 'true';
         }
 
+        $grid.addClass('is-loading');
+
         App.services.recipes.list(params)
             .done(function (list) {
                 if (current !== requestNumber) {
@@ -214,13 +220,19 @@
                 }
 
                 render(Array.isArray(list) ? list : []);
+
+                if (shouldScroll) {
+                    window.requestAnimationFrame(function () {
+                        App.ui.scrollToTop($target);
+                    });
+                }
             })
             .fail(function (rejection) {
                 if (current !== requestNumber) {
                     return;
                 }
 
-                $grid.empty();
+                $grid.removeClass('is-loading').empty();
                 $empty.addClass('d-none');
                 updatePaging(false);
                 notifyFailure(rejection, 'The recipes could not be loaded.');
@@ -257,7 +269,7 @@
         }
 
         offset -= PAGE_SIZE;
-        loadRecipes();
+        loadRecipes(true);
     }
 
     // Moves one page forward.
@@ -269,7 +281,7 @@
         }
 
         offset += PAGE_SIZE;
-        loadRecipes();
+        loadRecipes(true);
     }
 
     function init($view) {
@@ -283,6 +295,7 @@
         $prev = $view.find('#recipes-prev');
         $next = $view.find('#recipes-next');
         $page = $view.find('#recipes-page');
+        $target = $view.find('.scroll-target');
 
         // The view is loaded once, so the delegated handlers are bound once.
         $section.on('input', '#recipes-search', reloadFromStart);

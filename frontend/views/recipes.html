@@ -2,31 +2,34 @@
 <div class="container py-4">
     <h1 class="mb-3">Recipes</h1>
 
-    <div class="row g-2 mb-3">
-        <div class="col-12 col-sm-4 col-lg-3">
-            <label class="visually-hidden" for="recipes-search">Search recipes</label>
-            <input class="form-control" type="search" id="recipes-search" placeholder="Search recipes...">
+    <!-- The pager scrolls back to the top of this block after a page change. -->
+    <div class="scroll-target">
+        <div class="row g-2 mb-3">
+            <div class="col-12 col-sm-4 col-lg-3">
+                <label class="visually-hidden" for="recipes-search">Search recipes</label>
+                <input class="form-control" type="search" id="recipes-search" placeholder="Search recipes...">
+            </div>
+            <div class="col-12 col-sm-4 col-lg-3">
+                <label class="visually-hidden" for="recipes-category">Filter by category</label>
+                <select class="form-select" id="recipes-category">
+                    <option value="">All categories</option>
+                </select>
+            </div>
         </div>
-        <div class="col-12 col-sm-4 col-lg-3">
-            <label class="visually-hidden" for="recipes-category">Filter by category</label>
-            <select class="form-select" id="recipes-category">
-                <option value="">All categories</option>
-            </select>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+            <nav class="d-flex flex-wrap gap-2" aria-label="Recipe source">
+                <button type="button" class="btn btn-primary" id="recipes-tab-all" aria-current="page">All recipes</button>
+                <button type="button" class="btn btn-outline-primary" id="recipes-tab-mine">My recipes</button>
+            </nav>
+            <a class="btn btn-primary" href="#recipe-form" id="recipes-new">New recipe</a>
         </div>
-    </div>
 
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-        <nav class="d-flex flex-wrap gap-2" aria-label="Recipe source">
-            <button type="button" class="btn btn-primary" id="recipes-tab-all" aria-current="page">All recipes</button>
-            <button type="button" class="btn btn-outline-primary" id="recipes-tab-mine">My recipes</button>
-        </nav>
-        <a class="btn btn-primary" href="#recipe-form" id="recipes-new">New recipe</a>
-    </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" id="recipes-grid"></div>
 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" id="recipes-grid"></div>
-
-    <div class="alert alert-info d-none mt-4 mb-0" id="recipes-empty">
-        No recipes found. Try another search or add your own.
+        <div class="alert alert-info d-none mt-4 mb-0" id="recipes-empty">
+            No recipes found. Try another search or add your own.
+        </div>
     </div>
 
     <nav class="mt-4" aria-label="Recipe pages" id="recipes-pagination">
