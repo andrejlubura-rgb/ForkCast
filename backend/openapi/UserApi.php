@@ -12,7 +12,7 @@ class UserApi
         tags: ['Users'],
         summary: 'List users',
         description: 'Returns one page of users without password hashes. Admins only.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'limit',
@@ -52,7 +52,7 @@ class UserApi
         tags: ['Users'],
         summary: 'Get a user',
         description: 'Returns one user without the password hash. The user with that id or an admin only.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -77,12 +77,13 @@ class UserApi
     {
     }
 
-    // POST /users: public registration; the created user always gets the role "user".
+    // POST /users: creates a user; admins only. The role is optional and defaults to "user".
     #[OA\Post(
         path: '/users',
         tags: ['Users'],
-        summary: 'Register a user',
-        description: 'Public registration. The created user always gets the role "user"; the client cannot choose a role.',
+        summary: 'Create a user',
+        description: 'Creates a user. Admins only. The optional role is "user" (default) or "admin".',
+        security: [['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             description: 'The new user.',
@@ -95,6 +96,8 @@ class UserApi
                 content: new OA\JsonContent(ref: '#/components/schemas/User')
             ),
             new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
         ]
     )]
     public function createUser(): void
@@ -107,7 +110,7 @@ class UserApi
         tags: ['Users'],
         summary: 'Update a user',
         description: 'Updates a user. The user with that id or an admin only. The password is optional; only an admin may change a role.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -144,7 +147,7 @@ class UserApi
         tags: ['Users'],
         summary: 'Delete a user',
         description: 'Deletes a user. Admins only. Returns 400 when a database constraint blocks it, for example when the user\'s recipes are used in other users\' plans.',
-        security: [['tempUser' => []]],
+        security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',

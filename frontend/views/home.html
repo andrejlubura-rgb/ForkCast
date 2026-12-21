@@ -1,4 +1,4 @@
-<!-- Home view: full-bleed hero, how it works and static sample sections (sample data is replaced in Milestone 4). -->
+<!-- Home view: full-bleed hero, how it works, meal of the day, recently added row, planner preview and FAQ. -->
 <div class="home-page">
     <!-- The hero sits outside the page container so its band spans the full viewport width. -->
     <section id="home-hero" class="home-hero" aria-labelledby="home-hero-title">
@@ -9,11 +9,10 @@
                     <p class="lead text-body-secondary mb-4">
                         Save your favourite recipes, plan your week and build a shopping list in one place.
                     </p>
-                    <div class="home-hero-actions d-flex flex-column flex-sm-row gap-3">
-                        <a class="btn btn-primary btn-lg" href="#recipes" id="home-hero-browse">Browse recipes</a>
-                        <a class="btn btn-outline-primary btn-lg" href="#planner" id="home-hero-plan">Plan my week</a>
+                    <div class="home-hero-actions d-flex flex-column flex-sm-row flex-wrap gap-3">
+                        <a class="btn btn-primary btn-lg text-nowrap" href="#recipes" id="home-hero-browse">Browse recipes</a>
+                        <a class="btn btn-outline-primary btn-lg text-nowrap" href="#planner" id="home-hero-plan">Plan my week</a>
                     </div>
-                    <!-- STATIC-SAMPLE -->
                     <ul class="home-hero-points list-unstyled d-flex flex-wrap gap-3 gap-sm-4 mt-4 mb-0">
                         <li>
                             <span class="home-hero-point-mark" aria-hidden="true">&#10003;</span>300+ recipes
@@ -25,12 +24,10 @@
                             <span class="home-hero-point-mark" aria-hidden="true">&#10003;</span>Automatic shopping list
                         </li>
                     </ul>
-                    <!-- /STATIC-SAMPLE -->
                 </div>
 
                 <div class="col-12 col-lg-6 col-xl-7">
                     <figure class="home-hero-media mb-0">
-                        <!-- STATIC-SAMPLE -->
                         <div class="home-hero-slides">
                             <img class="home-hero-img" src="assets/images/meals/chicken-alfredo-primavera.jpg"
                                  alt="Creamy chicken and vegetable pasta in a serving dish" width="700" height="700"
@@ -52,7 +49,6 @@
                             <span class="home-hero-note-label">This week</span>
                             <span class="home-hero-note-value">7 meals planned</span>
                         </figcaption>
-                        <!-- /STATIC-SAMPLE -->
                     </figure>
                 </div>
             </div>
@@ -114,51 +110,45 @@
     </div>
 
     <!-- The meal of the day is a full-bleed band, so it sits outside the page container. -->
-    <section id="home-meal-of-the-day" class="home-feature" aria-labelledby="home-meal-of-the-day-title">
-        <!-- STATIC-SAMPLE -->
+    <!-- Hidden until js/pages/home.js fills it from GET /external/meals/random for a logged-in user. -->
+    <section id="home-meal-of-the-day" class="home-feature d-none" aria-labelledby="home-meal-of-the-day-title">
         <div class="home-feature-media">
-            <img class="home-feature-img" src="assets/images/meals/spaghetti-carbonara.jpg"
-                 alt="Spaghetti alla Carbonara finished with grated cheese and black pepper"
-                 width="800" height="800" decoding="async">
+            <img class="home-feature-img" id="home-meal-of-the-day-img"
+                 src="assets/images/recipe-placeholder.svg" alt="" width="800" height="800" decoding="async">
         </div>
 
         <div class="container home-feature-inner">
             <div class="home-feature-content">
                 <h2 class="home-feature-kicker mb-3" id="home-meal-of-the-day-title">Meal of the day</h2>
 
-                <h3 class="home-feature-title mb-3">Spaghetti alla Carbonara</h3>
-                <p class="home-feature-text mb-4">
-                    A Roman classic: spaghetti tossed with pancetta, eggs and Parmesan, ready in about
-                    25 minutes and finished with plenty of black pepper.
-                </p>
+                <h3 class="home-feature-title mb-3" id="home-meal-of-the-day-name"></h3>
+                <p class="home-feature-text mb-4" id="home-meal-of-the-day-text"></p>
 
                 <dl class="home-feature-meta">
                     <div class="home-feature-meta-item">
-                        <dt class="home-meta-label">Prep</dt>
-                        <dd class="home-meta-value mb-0">25 min</dd>
+                        <dt class="home-meta-label">Category</dt>
+                        <dd class="home-meta-value text-break mb-0" id="home-meal-of-the-day-category"></dd>
                     </div>
                     <div class="home-feature-meta-item">
-                        <dt class="home-meta-label">Serves</dt>
-                        <dd class="home-meta-value mb-0">4</dd>
+                        <dt class="home-meta-label">Cuisine</dt>
+                        <dd class="home-meta-value text-break mb-0" id="home-meal-of-the-day-area"></dd>
                     </div>
-                    <div class="home-feature-meta-item home-feature-meta-level home-feature-meta-level-easy">
-                        <dt class="home-meta-label">Level</dt>
-                        <dd class="home-meta-value mb-0">Easy</dd>
+                    <div class="home-feature-meta-item">
+                        <dt class="home-meta-label">Ingredients</dt>
+                        <dd class="home-meta-value mb-0" id="home-meal-of-the-day-ingredients"></dd>
                     </div>
                 </dl>
 
                 <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
-                    <a class="btn btn-primary btn-lg" href="#recipe"
-                       id="home-meal-of-the-day-view">View recipe</a>
-                    <a class="btn btn-outline-primary btn-lg" href="#planner">Plan this meal</a>
+                    <a class="btn btn-primary btn-lg" href="#discover" id="home-meal-of-the-day-view">Discover recipes</a>
                 </div>
             </div>
         </div>
-        <!-- /STATIC-SAMPLE -->
     </section>
 
     <!-- The card row runs edge to edge, so only the heading sits inside a container. -->
-    <section id="home-recently-added" class="home-section py-4 py-md-5" aria-labelledby="home-recently-added-title">
+    <!-- Hidden until js/pages/home.js fills it from GET /recipes?limit=8 for a logged-in user. -->
+    <section id="home-recently-added" class="home-section py-4 py-md-5 d-none" aria-labelledby="home-recently-added-title">
         <div class="container">
             <div class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-3 mb-4">
                 <div>
@@ -169,103 +159,16 @@
             </div>
         </div>
 
-        <!-- STATIC-SAMPLE -->
         <!-- js/home.js repeats this group so the row loops without a visible gap. -->
         <div class="home-marquee" id="home-recently-marquee">
             <div class="home-marquee-track" id="home-recently-track">
-                <div class="home-marquee-group">
-                    <article class="card recipe-card home-marquee-card">
-                        <div class="recipe-card-media">
-                            <img class="recipe-card-img" src="assets/images/meals/spaghetti-carbonara.jpg"
-                                 alt="Spaghetti alla Carbonara finished with grated cheese and black pepper"
-                                 width="800" height="800" loading="lazy" decoding="async">
-                            <span class="badge recipe-card-badge">Pasta</span>
-                        </div>
-                        <div class="card-body d-flex flex-column p-4">
-                            <h3 class="h5 recipe-card-title mb-2">Spaghetti alla Carbonara</h3>
-                            <p class="text-body-secondary small mb-3">
-                                A Roman classic with pancetta, eggs and Parmesan, ready in about 25 minutes.
-                            </p>
-                            <p class="recipe-card-meta small mb-4 mt-auto">25 min, easy</p>
-                            <a class="btn btn-primary w-100" href="#recipe">View recipe</a>
-                        </div>
-                    </article>
-
-                    <article class="card recipe-card home-marquee-card">
-                        <div class="recipe-card-media">
-                            <img class="recipe-card-img" src="assets/images/meals/chicken-quinoa-greek-salad.jpg"
-                                 alt="Chicken quinoa Greek salad with fresh vegetables" width="700" height="700"
-                                 loading="lazy" decoding="async">
-                            <span class="badge recipe-card-badge">Chicken</span>
-                        </div>
-                        <div class="card-body d-flex flex-column p-4">
-                            <h3 class="h5 recipe-card-title mb-2">Chicken Quinoa Greek Salad</h3>
-                            <p class="text-body-secondary small mb-3">
-                                A fresh, protein-packed salad with quinoa, chicken and crunchy vegetables.
-                            </p>
-                            <p class="recipe-card-meta small mb-4 mt-auto">20 min, easy</p>
-                            <a class="btn btn-primary w-100" href="#recipe">View recipe</a>
-                        </div>
-                    </article>
-
-                    <article class="card recipe-card home-marquee-card">
-                        <div class="recipe-card-media">
-                            <img class="recipe-card-img" src="assets/images/meals/new-york-cheesecake.jpg"
-                                 alt="Slice of New York cheesecake on a plate" width="700" height="700"
-                                 loading="lazy" decoding="async">
-                            <span class="badge recipe-card-badge">Dessert</span>
-                        </div>
-                        <div class="card-body d-flex flex-column p-4">
-                            <h3 class="h5 recipe-card-title mb-2">New York Cheesecake</h3>
-                            <p class="text-body-secondary small mb-3">
-                                Rich, creamy baked cheesecake with a buttery biscuit base.
-                            </p>
-                            <p class="recipe-card-meta small mb-4 mt-auto">90 min, medium</p>
-                            <a class="btn btn-primary w-100" href="#recipe">View recipe</a>
-                        </div>
-                    </article>
-
-                    <article class="card recipe-card home-marquee-card">
-                        <div class="recipe-card-media">
-                            <img class="recipe-card-img" src="assets/images/meals/baked-salmon-fennel-tomatoes.jpg"
-                                 alt="Baked salmon with fennel and tomatoes" width="700" height="700"
-                                 loading="lazy" decoding="async">
-                            <span class="badge recipe-card-badge">Seafood</span>
-                        </div>
-                        <div class="card-body d-flex flex-column p-4">
-                            <h3 class="h5 recipe-card-title mb-2">Baked Salmon with Fennel &amp; Tomatoes</h3>
-                            <p class="text-body-secondary small mb-3">
-                                Oven-baked salmon with fennel and sweet tomatoes, simple and full of flavour.
-                            </p>
-                            <p class="recipe-card-meta small mb-4 mt-auto">30 min, easy</p>
-                            <a class="btn btn-primary w-100" href="#recipe">View recipe</a>
-                        </div>
-                    </article>
-
-                    <article class="card recipe-card home-marquee-card">
-                        <div class="recipe-card-media">
-                            <img class="recipe-card-img" src="assets/images/meals/chicken-alfredo-primavera.jpg"
-                                 alt="Creamy chicken and vegetable pasta in a serving dish" width="700" height="700"
-                                 loading="lazy" decoding="async">
-                            <span class="badge recipe-card-badge">Chicken</span>
-                        </div>
-                        <div class="card-body d-flex flex-column p-4">
-                            <h3 class="h5 recipe-card-title mb-2">Chicken Alfredo Primavera</h3>
-                            <p class="text-body-secondary small mb-3">
-                                Creamy Alfredo pasta with chicken and seasonal vegetables, a weeknight favourite.
-                            </p>
-                            <p class="recipe-card-meta small mb-4 mt-auto">35 min, medium</p>
-                            <a class="btn btn-primary w-100" href="#recipe">View recipe</a>
-                        </div>
-                    </article>
-                </div>
+                <div class="home-marquee-group" id="home-recently-group"></div>
             </div>
         </div>
-        <!-- /STATIC-SAMPLE -->
     </section>
 
-    <!-- Planner preview: this week's coverage at a glance, with the same week and plan as the planner view. -->
-    <section id="home-planner" class="home-section py-4 py-md-5" aria-labelledby="home-planner-title">
+    <!-- Planner preview: filled from GET /plans and GET /plans/{id} by js/pages/home.js; hidden from guests. -->
+    <section id="home-planner" class="home-section py-4 py-md-5 d-none" aria-labelledby="home-planner-title">
         <div class="container">
             <div class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-3 mb-4">
                 <div>
@@ -275,150 +178,35 @@
                 <a class="btn btn-outline-primary" href="#planner" id="home-planner-open">Open planner</a>
             </div>
 
-            <div class="card home-planner-card">
+            <!-- Empty state: shown by js/pages/home.js when the user has no meal plan yet. -->
+            <div class="card home-planner-card d-none" id="home-planner-empty">
+                <div class="card-body p-4 text-center">
+                    <p class="mb-3">You have no meal plan yet</p>
+                    <a class="btn btn-primary" href="#planner" id="home-planner-empty-plan">Plan my week</a>
+                </div>
+            </div>
+
+            <div class="card home-planner-card" id="home-planner-preview">
                 <div class="card-body p-3 p-md-4">
                     <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
-                        <!-- STATIC-SAMPLE -->
                         <p class="mb-0">
                             <span class="home-planner-week-caption d-block">Week of</span>
-                            <span class="home-planner-week-value">19 &ndash; 25 October 2026</span>
+                            <span class="home-planner-week-value" id="home-planner-week"></span>
                         </p>
 
                         <div class="home-planner-progress">
                             <div class="d-flex justify-content-between gap-3 small mb-1">
                                 <span class="text-body-secondary">Meals planned</span>
-                                <span class="fw-semibold">14 of 28</span>
+                                <span class="fw-semibold" id="home-planner-count"></span>
                             </div>
-                            <div class="progress" role="progressbar" aria-label="Meals planned this week"
-                                 aria-valuenow="14" aria-valuemin="0" aria-valuemax="28">
-                                <div class="progress-bar w-50"></div>
+                            <div class="progress" id="home-planner-progress" role="progressbar"
+                                 aria-label="Meals planned this week">
+                                <div class="progress-bar"></div>
                             </div>
                         </div>
-                        <!-- /STATIC-SAMPLE -->
                     </div>
 
-                    <!-- STATIC-SAMPLE -->
-                    <div class="row row-cols-2 row-cols-md-4 g-2 g-md-3">
-                        <div class="col">
-                            <article class="home-planner-day">
-                                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
-                                    <h3 class="home-planner-day-name h6 mb-0">Monday</h3>
-                                    <span class="home-planner-day-date small">
-                                        <time datetime="2026-10-19">19 Oct</time>
-                                    </span>
-                                </div>
-                                <ul class="home-planner-slots list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
-                                    <li class="home-planner-slot home-planner-slot-planned">Breakfast</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Lunch</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Dinner</li>
-                                    <li class="home-planner-slot home-planner-slot-free">Snack</li>
-                                </ul>
-                            </article>
-                        </div>
-
-                        <div class="col">
-                            <article class="home-planner-day">
-                                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
-                                    <h3 class="home-planner-day-name h6 mb-0">Tuesday</h3>
-                                    <span class="home-planner-day-date small">
-                                        <time datetime="2026-10-20">20 Oct</time>
-                                    </span>
-                                </div>
-                                <ul class="home-planner-slots list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
-                                    <li class="home-planner-slot home-planner-slot-free">Breakfast</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Lunch</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Dinner</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Snack</li>
-                                </ul>
-                            </article>
-                        </div>
-
-                        <div class="col">
-                            <article class="home-planner-day">
-                                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
-                                    <h3 class="home-planner-day-name h6 mb-0">Wednesday</h3>
-                                    <span class="home-planner-day-date small">
-                                        <time datetime="2026-10-21">21 Oct</time>
-                                    </span>
-                                </div>
-                                <ul class="home-planner-slots list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
-                                    <li class="home-planner-slot home-planner-slot-free">Breakfast</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Lunch</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Dinner</li>
-                                    <li class="home-planner-slot home-planner-slot-free">Snack</li>
-                                </ul>
-                            </article>
-                        </div>
-
-                        <div class="col">
-                            <article class="home-planner-day">
-                                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
-                                    <h3 class="home-planner-day-name h6 mb-0">Thursday</h3>
-                                    <span class="home-planner-day-date small">
-                                        <time datetime="2026-10-22">22 Oct</time>
-                                    </span>
-                                </div>
-                                <ul class="home-planner-slots list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
-                                    <li class="home-planner-slot home-planner-slot-planned">Breakfast</li>
-                                    <li class="home-planner-slot home-planner-slot-free">Lunch</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Dinner</li>
-                                    <li class="home-planner-slot home-planner-slot-free">Snack</li>
-                                </ul>
-                            </article>
-                        </div>
-
-                        <div class="col">
-                            <article class="home-planner-day">
-                                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
-                                    <h3 class="home-planner-day-name h6 mb-0">Friday</h3>
-                                    <span class="home-planner-day-date small">
-                                        <time datetime="2026-10-23">23 Oct</time>
-                                    </span>
-                                </div>
-                                <ul class="home-planner-slots list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
-                                    <li class="home-planner-slot home-planner-slot-free">Breakfast</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Lunch</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Dinner</li>
-                                    <li class="home-planner-slot home-planner-slot-free">Snack</li>
-                                </ul>
-                            </article>
-                        </div>
-
-                        <div class="col">
-                            <article class="home-planner-day">
-                                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
-                                    <h3 class="home-planner-day-name h6 mb-0">Saturday</h3>
-                                    <span class="home-planner-day-date small">
-                                        <time datetime="2026-10-24">24 Oct</time>
-                                    </span>
-                                </div>
-                                <ul class="home-planner-slots list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
-                                    <li class="home-planner-slot home-planner-slot-free">Breakfast</li>
-                                    <li class="home-planner-slot home-planner-slot-free">Lunch</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Dinner</li>
-                                    <li class="home-planner-slot home-planner-slot-planned">Snack</li>
-                                </ul>
-                            </article>
-                        </div>
-
-                        <div class="col">
-                            <article class="home-planner-day">
-                                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
-                                    <h3 class="home-planner-day-name h6 mb-0">Sunday</h3>
-                                    <span class="home-planner-day-date small">
-                                        <time datetime="2026-10-25">25 Oct</time>
-                                    </span>
-                                </div>
-                                <ul class="home-planner-slots list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
-                                    <li class="home-planner-slot home-planner-slot-free">Breakfast</li>
-                                    <li class="home-planner-slot home-planner-slot-free">Lunch</li>
-                                    <li class="home-planner-slot home-planner-slot-free">Dinner</li>
-                                    <li class="home-planner-slot home-planner-slot-free">Snack</li>
-                                </ul>
-                            </article>
-                        </div>
-                    </div>
-                    <!-- /STATIC-SAMPLE -->
+                    <div class="row row-cols-2 row-cols-md-4 g-2 g-md-3" id="home-planner-days"></div>
 
                     <p class="home-planner-legend small text-body-secondary mb-0 mt-3">
                         Highlighted meals are already planned, dashed slots are still free.

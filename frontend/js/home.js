@@ -188,9 +188,16 @@
 
     $(document).on('view:loaded', function (event, viewName) {
         if (viewName === 'home') {
-            updateRecentLoop();
             pauseHiddenSections();
             holdFaqScrollTop();
+        }
+    });
+
+    // The marquee is measured after the visible layout exists, not while the
+    // home section is still hidden.
+    $(document).on('view:shown', function (event, viewName) {
+        if (viewName === 'home') {
+            window.requestAnimationFrame(updateRecentLoop);
         }
     });
 
@@ -199,4 +206,8 @@
         window.clearTimeout(resizeTimer);
         resizeTimer = window.setTimeout(updateRecentLoop, 200);
     });
+
+    // Lets the home page controller rebuild the loop after it renders cards from the API.
+    window.App = window.App || {};
+    window.App.homeMarquee = { refresh: updateRecentLoop };
 })(jQuery);

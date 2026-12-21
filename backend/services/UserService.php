@@ -42,18 +42,22 @@ class UserService
         return $this->findPublic($id);
     }
 
-    // Registers a new user; the role is always "user" and the email must be unique.
-    public function create(array $data): array
+    // Creates a new user; the role defaults to "user" and may only be "user" or "admin".
+    public function create(array $data, $role = 'user'): array
     {
+        if (!is_string($role) || !in_array($role, ['admin', 'user'], true)) {
+            throw ApiException::badRequest('The role must be user or admin.');
+        }
+
         $input = $this->validate($data, true);
 
         if ($this->dao->getByEmail($input['email']) !== null) {
             throw ApiException::badRequest('A user with this email already exists.');
         }
 
-        // The client can never choose a role or send a password hash; the password is hashed here.
+        // The route controls the role (admins only) and the password is hashed here.
         $input['password_hash'] = password_hash($input['password'], PASSWORD_DEFAULT);
-        $input['role'] = 'user';
+        $input['role'] = $role;
         unset($input['password']);
 
         $id = $this->dao->insert($input);

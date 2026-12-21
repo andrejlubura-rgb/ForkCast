@@ -81,9 +81,20 @@ Planned later (do not implement before the milestone)
 - Services: one per entity, the only layer that calls DAOs. Validation (Validator), access rules (Access) and business rules live in services. They throw ApiException (400, 401, 403, 404, 503); they never echo and never call Flight.
 - The error handler in index.php turns ApiException into a JSON error. Any other exception is written to backend/logs/error.log and answered with a generic 500. Responses never contain stack traces, SQL or file paths.
 - docs/API.md specifies every endpoint and rule. Implement what it says and do not add endpoints.
-- TEMPORARY until Milestone 4: CurrentUser identifies the caller by the X-User-Id header. Milestone 4 replaces it with JWT middleware.
 - OpenAPI attributes live in backend/openapi/ (not in the route files). The generated spec is backend/swagger/openapi.json and the Swagger UI page is backend/swagger/index.html.
 - Composer packages: flightphp/core and zircote/swagger-php (dev). Nothing else without asking. backend/openapi/ may use PHP 8 attributes; the other backend code stays PHP 7.4 compatible.
 
+## Backend rules (Milestone 4 additions)
+- JWT (firebase/php-jwt, HS256): JwtService issues and verifies tokens; the secret and expiry come only from backend/config/config.php. AuthService handles register and login (password_hash and password_verify).
+- Middleware in backend/middleware/: AuthMiddleware (401), RoleMiddleware (403), RequestLogMiddleware (info log), ErrorHandlerMiddleware (JSON errors, error log). index.php registers them: public routes (GET /, auth routes, public showcase routes), then one protected group with AuthMiddleware. Admin-only routes add RoleMiddleware(['admin']).
+- CurrentUser returns the user that AuthMiddleware stored with Flight::set('user'). There is no X-User-Id header any more.
+- Logging goes through Logger only, with the formats in docs/API.md. Never log passwords, tokens or the JWT secret.
+
+## Frontend rules (Milestone 4 additions)
+- docs/FRONTEND.md is the specification: App namespace, services, page controllers, router guards. Follow it; do not add libraries or new files outside it without asking.
+- Only js/services/*.js call the API. Pages never use $.ajax, $.get, $.post or fetch for API data.
+- Escape every API value placed in HTML (App.ui.esc) or use .text().
+- No STATIC-SAMPLE blocks may remain at the end of the milestone.
+
 ## Current milestone
-Milestone 3: services, FlightPHP routes, OpenAPI documentation with Swagger UI, and the TheMealDB external API. Milestones 1 and 2 are complete. No JWT or middleware yet (Milestone 4). The frontend stays static.
+Milestone 4: authentication, authorization, middleware, logging and the connected frontend. Milestones 1 to 3 are complete.

@@ -1,4 +1,4 @@
-<!-- Recipe detail view: one recipe with ingredients, instructions and the plan/delete modals (sample data replaced in Milestone 4). -->
+<!-- Recipe detail view: one recipe with ingredients, instructions and the plan/delete modals, filled by js/pages/recipe.js. -->
 <div class="container py-4">
     <a class="btn btn-outline-primary mb-3" href="#recipes">
         <span aria-hidden="true">&larr;</span> Back to recipes
@@ -6,95 +6,52 @@
 
     <div class="row g-4">
         <div class="col-12 col-lg-5">
-            <div class="ratio ratio-4x3 bg-secondary-subtle recipe-thumb rounded overflow-hidden">
-                <img class="object-fit-cover" src="assets/images/meals/spaghetti-carbonara.jpg"
-                     alt="Spaghetti alla Carbonara finished with grated cheese and black pepper"
+            <div class="ratio ratio-16x9 bg-secondary-subtle recipe-thumb rounded overflow-hidden" id="recipe-image-frame">
+                <img class="object-fit-cover" id="recipe-image" src="assets/images/recipe-placeholder.svg" alt=""
                      width="700" height="700" decoding="async">
             </div>
         </div>
 
         <div class="col-12 col-lg-7">
-            <!-- STATIC-SAMPLE -->
-            <h1 class="mb-2">Spaghetti Carbonara</h1>
+            <h1 class="mb-2" id="recipe-title"></h1>
 
-            <div class="d-flex flex-wrap gap-2 mb-3">
-                <span class="badge text-bg-secondary">Pasta</span>
-                <span class="badge text-bg-warning">TheMealDB</span>
-            </div>
-
-            <p class="text-body-secondary recipe-detail-description mb-4">
-                A Roman classic with pancetta, eggs and Parmesan, ready in about 25 minutes.
-            </p>
+            <div class="d-flex flex-wrap gap-2 mb-3" id="recipe-badges"></div>
 
             <div class="d-flex flex-wrap gap-4 text-body-secondary mb-4">
-                <span>Prep: 25 min</span>
-                <span>Servings: 2</span>
+                <span id="recipe-prep-time"></span>
+                <span id="recipe-servings"></span>
             </div>
-            <!-- /STATIC-SAMPLE -->
 
             <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-primary" id="recipe-add-to-plan"
+                <button type="button" class="btn btn-primary d-none" id="recipe-add-to-plan"
                         data-bs-toggle="modal" data-bs-target="#recipe-plan-modal">Add to plan</button>
-                <a class="btn btn-outline-primary" href="#recipe-form" id="recipe-edit"
+                <a class="btn btn-outline-primary d-none" href="#recipe-form" id="recipe-edit"
                    data-requires="owner-or-admin">Edit</a>
-                <button type="button" class="btn btn-outline-danger" id="recipe-delete"
+                <button type="button" class="btn btn-outline-danger d-none" id="recipe-delete"
                         data-bs-toggle="modal" data-bs-target="#recipe-delete-modal"
                         data-requires="owner-or-admin">Delete</button>
             </div>
         </div>
     </div>
 
-    <div class="row g-4 mt-4">
-        <!-- STATIC-SAMPLE -->
+    <div class="row g-4 mt-4 align-items-start">
         <div class="col-12 col-md-5">
-            <div class="card h-100">
+            <div class="card">
                 <div class="card-body">
                     <h2 class="h5 card-title mb-0">Ingredients</h2>
                 </div>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
-                        <span>Spaghetti</span>
-                        <span class="text-body-secondary text-nowrap">200 g</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
-                        <span>Pancetta</span>
-                        <span class="text-body-secondary text-nowrap">100 g</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
-                        <span>Eggs</span>
-                        <span class="text-body-secondary text-nowrap">2</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
-                        <span>Parmesan</span>
-                        <span class="text-body-secondary text-nowrap">50 g</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
-                        <span>Black pepper</span>
-                        <span class="text-body-secondary text-nowrap">1 tsp</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
-                        <span>Salt</span>
-                        <span class="text-body-secondary text-nowrap">1 pinch</span>
-                    </li>
-                </ul>
+                <ul class="list-group list-group-flush" id="recipe-ingredients"></ul>
             </div>
         </div>
 
         <div class="col-12 col-md-7">
-            <div class="card h-100">
+            <div class="card">
                 <div class="card-body">
                     <h2 class="h5 card-title mb-3">Instructions</h2>
-                    <ol class="mb-0">
-                        <li class="mb-2">Bring a large pot of salted water to the boil and cook the spaghetti until al dente.</li>
-                        <li class="mb-2">Fry the pancetta in a dry pan over medium heat until crisp.</li>
-                        <li class="mb-2">Whisk the eggs with the grated Parmesan and plenty of black pepper.</li>
-                        <li class="mb-2">Drain the pasta, keeping a little cooking water, and toss it with the pancetta.</li>
-                        <li>Take the pan off the heat, stir in the egg mixture with a splash of pasta water and serve.</li>
-                    </ol>
+                    <ol class="mb-0" id="recipe-instructions"></ol>
                 </div>
             </div>
         </div>
-        <!-- /STATIC-SAMPLE -->
     </div>
 
     <div class="modal fade" id="recipe-plan-modal" tabindex="-1" aria-labelledby="recipe-plan-modal-title"
@@ -108,23 +65,19 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label" for="recipe-plan-select">Plan</label>
-                        <select class="form-select" id="recipe-plan-select">
-                            <!-- STATIC-SAMPLE -->
-                            <option value="week-26-oct">Week of 26 Oct</option>
-                            <!-- /STATIC-SAMPLE -->
-                        </select>
+                        <select class="form-select" id="recipe-plan-select"></select>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label" for="recipe-plan-day">Day</label>
                         <select class="form-select" id="recipe-plan-day">
-                            <option value="monday">Monday</option>
-                            <option value="tuesday">Tuesday</option>
-                            <option value="wednesday">Wednesday</option>
-                            <option value="thursday">Thursday</option>
-                            <option value="friday">Friday</option>
-                            <option value="saturday">Saturday</option>
-                            <option value="sunday">Sunday</option>
+                            <option value="1">Monday</option>
+                            <option value="2">Tuesday</option>
+                            <option value="3">Wednesday</option>
+                            <option value="4">Thursday</option>
+                            <option value="5">Friday</option>
+                            <option value="6">Saturday</option>
+                            <option value="7">Sunday</option>
                         </select>
                     </div>
 
@@ -141,7 +94,7 @@
                     <div class="mb-3">
                         <label class="form-label" for="recipe-plan-servings">Servings</label>
                         <input class="form-control" type="number" id="recipe-plan-servings"
-                               min="1" max="20" value="2">
+                               min="1" max="20" value="2" required>
                     </div>
                 </div>
                 <div class="modal-footer">

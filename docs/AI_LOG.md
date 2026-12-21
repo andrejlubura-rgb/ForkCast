@@ -121,3 +121,48 @@ the navbar should take it's full size.
 1. **The plan for Session S2 claimed that `backend/vendor/autoload.php` did not exist.** The plan said the file was absent and that the API would only work after `composer install`. The file existed, because I had already installed the packages with Composer. The agent probably did not see it because its file search ignores folders listed in `.gitignore`, and `vendor/` is one of them.
    - *How I noticed:* I compared the plan with the output of `dir backend\vendor\autoload.php` that I had run before starting the session.
    - *How I fixed it:* I told the agent that the file exists, that it must not create or change it, and that it must not run Composer. It then carried out the plan without touching `vendor/`.
+
+## Milestone 4
+
+### Tools and tasks
+
+- **OpenCode with DeepSeek V4.1 Flash Free** (Backend agent): the JWT and authentication services, the middleware, the route changes, the updated API smoke test and the OpenAPI documentation. (Frontend agent): the API client and services layer, the router guards, the navbar and all page controllers.
+- **Claude (chat assistant, claude.ai):** the plan and the session prompts for this milestone.
+
+**1. JWT, authentication service and middleware classes**
+- Tool and agent: OpenCode, Backend agent. I asked for a plan first.
+- Main prompt (shortened): "Create JwtService, AuthService, AuthMiddleware, RoleMiddleware, RequestLogMiddleware and ErrorHandlerMiddleware, add bearerToken() to routes/helpers.php, and change CurrentUser to return the user stored by AuthMiddleware. Remove the X-User-Id logic completely."
+- Generated: `services/JwtService.php`, `services/AuthService.php`, the four middleware classes in `middleware/`, `bearerToken()` and the changed `CurrentUser`.
+- Kept: the classes after testing the 401, 403 and 200 cases with `curl.exe` and reading `info.log` and `error.log`.
+
+**2. Wiring: groups, auth routes, role middleware**
+- Tool and agent: OpenCode, Backend agent. I asked for a plan first.
+- Generated: `routes/auth.php` (register and login), `routes/me.php`, a new `index.php` with a public and a protected route group, `RoleMiddleware` on the admin-only routes, and `POST /users` changed to admin-only.
+
+**3. Router guards, page lifecycle and navbar**
+- Tool and agent: OpenCode, Frontend agent. I asked for a plan first.
+- Generated: the changed `js/router.js` (parameters in the hash, guards for guests, users and admins, `init` and `show` for the page controllers) and `js/navbarAuth.js` (the navbar follows the login state and the role).
+- Changed: after testing I had to fix the home page carousel, which this change broke (see "Where the AI was wrong", case 1).
+
+**4. Login, registration and home page**
+- Tool and agent: OpenCode, Frontend agent.
+- Generated: `pages/login.js`, `pages/register.js`, `pages/home.js` (meal of the day, recently added recipes and a preview of the week's plan built from the API).
+- Changed: I removed the extra hero buttons and made the planner preview data-driven (case 2).
+
+### Where the AI was wrong
+
+1. **The home page carousel stopped scrolling after the router change.** The router change that added the page lifecycle (`init` and `show`) in Session 3 broke the "Recently added" row, which had worked before.
+   - *How I noticed:* I opened the home page as a guest and the row did not move.
+   - *How I fixed it:* I ran `window.dispatchEvent(new Event('resize'))` in the console and the row started scrolling. That showed that the marquee setup measured the row while the home section was still hidden (`d-none`), so its width was 0. I asked the agent to call `show()` only after the section is visible, to trigger a `view:shown` event, and to run the marquee setup in `home.js` on that event inside `requestAnimationFrame`.
+
+2. **The home page showed extra buttons and hard-coded planner data.** After the home page session, guests saw Register and Login buttons in the hero, next to the navbar buttons, so four buttons crowded the row and wrapped badly. The "Your week" planner preview with fixed dates and "14 of 28" was still static for guests too. The extra buttons came from my prompt (written by Claude); the leftover static data was not covered by the prompt and the agent did not remove it.
+   - *How I noticed:* I looked at the home page as a guest.
+   - *How I fixed it:* I asked the agent to remove the two buttons and to make the preview data-driven: it now loads the plan of the current week from the API, counts the planned slots out of 28, shows an empty state when there is no plan, and is hidden for guests.
+
+3. **The page jumped when I changed the page on Recipes.** When I switched pages in the pagination, the window sometimes scrolled up to the middle of the page.
+   - *How I noticed:* I clicked Next and Previous while scrolled down and the position jumped on some pages only.
+   - *How I fixed it:* The likely cause was that the grid was emptied while the next page loaded, which made the page shorter and made the browser reduce the scroll position. I asked the agent to keep the old cards visible (dimmed) while loading, to replace them in one step, and to scroll smoothly to the top of the results after each page change with a navbar offset, but not when a filter changes. Reduced motion uses an instant scroll.
+
+4. **The DAO smoke test depended on fixed sample data.** After I deleted the sample meal plan and created new plans in the application, `dao_smoke_test.php` failed on `getShoppingList` for plan 1 and on inserting a planned meal into plan 1, which no longer existed (foreign key error 1452). The prompt that Claude wrote for this test said to use existing ids like plan 1 and recipe 1.
+   - *How I noticed:* the test printed two `FAIL` lines.
+   - *How I fixed it:* I found the cause in the error message (`fk_planned_meals_plan_id`) and the missing plan in `meal_plans`. I asked the agent to rewrite the test so it creates its own fixtures inside the transaction (user, category, recipe, plan and meals) and rolls them back, so it works with any data.

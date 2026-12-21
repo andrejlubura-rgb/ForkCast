@@ -22,7 +22,7 @@ Flight::route('POST /categories', function () {
     $service = new CategoryService();
 
     Flight::json($service->create($actor, jsonBody()), 201);
-});
+})->addMiddleware(new RoleMiddleware(['admin']));
 
 // PUT /categories/@id: updates a category; admins only.
 Flight::route('PUT /categories/@id:[0-9]+', function ($id) {
@@ -30,7 +30,7 @@ Flight::route('PUT /categories/@id:[0-9]+', function ($id) {
     $service = new CategoryService();
 
     Flight::json($service->update($actor, (int) $id, jsonBody()));
-});
+})->addMiddleware(new RoleMiddleware(['admin']));
 
 // DELETE /categories/@id: deletes a category; admins only.
 Flight::route('DELETE /categories/@id:[0-9]+', function ($id) {
@@ -40,4 +40,4 @@ Flight::route('DELETE /categories/@id:[0-9]+', function ($id) {
     $service->delete($actor, (int) $id);
 
     Flight::json(['message' => 'Deleted']);
-});
+})->addMiddleware(new RoleMiddleware(['admin']));

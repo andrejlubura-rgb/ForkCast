@@ -1,4 +1,4 @@
-<!-- Profile view: account summary, personal details and password form. The account details are filled from the API in Milestone 4. -->
+<!-- Profile view: account summary, personal details and password form. The summary and the forms are handled by js/pages/profile.js. -->
 <div class="profile-page auth-page">
     <div class="container py-4">
         <div class="mb-4">
@@ -13,46 +13,19 @@
             <div class="col-12 col-lg-4">
                 <div class="card profile-summary">
                     <div class="card-body p-4">
-                        <!-- STATIC-SAMPLE -->
+                        <!-- Filled from GET /auth/me by js/pages/profile.js. -->
                         <div class="d-flex align-items-center gap-3">
-                            <span class="profile-avatar" aria-hidden="true">AM</span>
+                            <span class="profile-avatar" aria-hidden="true" id="profile-avatar"></span>
                             <div>
-                                <h2 class="h5 mb-1 text-break" id="profile-display-name">Ana Marković</h2>
-                                <p class="small text-body-secondary mb-0 text-break"
-                                   id="profile-display-email">ana.markovic@example.com</p>
+                                <h2 class="h5 mb-1 text-break" id="profile-display-name"></h2>
+                                <p class="small text-body-secondary mb-0 text-break" id="profile-display-email"></p>
                             </div>
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 mt-3">
-                            <span class="badge text-bg-warning">Admin</span>
-                            <span class="badge text-bg-secondary">
-                                Member since <time datetime="2026-01-12">Jan 2026</time>
-                            </span>
+                            <span class="badge text-bg-secondary" id="profile-display-role"></span>
+                            <span class="badge text-bg-secondary d-none" id="profile-member-since"></span>
                         </div>
-
-                        <hr class="my-4">
-
-                        <div class="row g-2 text-center">
-                            <div class="col-4">
-                                <div class="profile-stat">
-                                    <span class="profile-stat-value" id="profile-stat-recipes">12</span>
-                                    <span class="profile-stat-label">Recipes</span>
-                                </div>
-                            </div>
-                            <div class="col-4">
-                                <div class="profile-stat">
-                                    <span class="profile-stat-value" id="profile-stat-meals">14</span>
-                                    <span class="profile-stat-label">Meals this week</span>
-                                </div>
-                            </div>
-                            <div class="col-4">
-                                <div class="profile-stat">
-                                    <span class="profile-stat-value" id="profile-stat-plans">6</span>
-                                    <span class="profile-stat-label">Meal plans</span>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- /STATIC-SAMPLE -->
 
                         <div class="d-grid gap-2 mt-4">
                             <a class="btn btn-outline-primary" href="#recipes" id="profile-recipes-link">
@@ -78,19 +51,20 @@
                                 <div class="col-12 col-sm-6">
                                     <label class="form-label" for="profile-first-name">First name</label>
                                     <input class="form-control" type="text" id="profile-first-name"
-                                           name="first-name" autocomplete="given-name" maxlength="50" required>
+                                           name="first_name" autocomplete="given-name" maxlength="50" required>
                                 </div>
 
                                 <div class="col-12 col-sm-6">
                                     <label class="form-label" for="profile-last-name">Last name</label>
                                     <input class="form-control" type="text" id="profile-last-name"
-                                           name="last-name" autocomplete="family-name" maxlength="50" required>
+                                           name="last_name" autocomplete="family-name" maxlength="50" required>
                                 </div>
 
                                 <div class="col-12">
                                     <label class="form-label" for="profile-email">Email</label>
                                     <input class="form-control" type="email" id="profile-email" name="email"
-                                           autocomplete="email" aria-describedby="profile-email-help" required>
+                                           autocomplete="email" maxlength="100"
+                                           aria-describedby="profile-email-help" required>
                                     <div class="form-text" id="profile-email-help">
                                         You use this email to sign in.
                                     </div>
@@ -132,7 +106,7 @@
                                 <div class="col-12 col-md-6">
                                     <label class="form-label" for="profile-new-password">New password</label>
                                     <input class="form-control" type="password" id="profile-new-password"
-                                           name="new-password" autocomplete="new-password" minlength="8"
+                                           name="password" autocomplete="new-password" minlength="8"
                                            aria-describedby="profile-new-password-help" required>
                                     <div class="form-text" id="profile-new-password-help">
                                         At least 8 characters.

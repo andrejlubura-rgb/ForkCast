@@ -1,6 +1,10 @@
 RewriteEngine On
 RewriteBase /forkcast/ForkCast/backend/
 
+# pass the Authorization header (JWT) to PHP
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 # never serve internal folders over HTTP
 RewriteRule ^(config|dao|services|middleware|exceptions|routes|openapi|logs|tests|database|vendor)/ - [F,L]
 
